@@ -11,6 +11,7 @@ from .forms import FarmForm
 from .services import (
     apply_boundary_file,
     farm_boundary_vector_tile,
+    farm_tree_vector_tile,
     portfolio_dashboard_data,
     portfolio_map_data,
 )
@@ -46,6 +47,22 @@ def farm_boundary_tile(request, zoom, tile_x, tile_y):
 
 
 @login_required
+def farm_tree_tile(request, zoom, tile_x, tile_y):
+    if not 0 <= zoom <= 22:
+        raise Http404("Unsupported zoom level.")
+    max_coordinate = (1 << zoom) - 1
+    if not (0 <= tile_x <= max_coordinate and 0 <= tile_y <= max_coordinate):
+        raise Http404("Tile is outside the map.")
+
+    farm_ids = visible_farms(request.user).values_list("id", flat=True)
+    tile = farm_tree_vector_tile(farm_ids, zoom, tile_x, tile_y)
+    response = HttpResponse(tile, content_type="application/vnd.mapbox-vector-tile")
+    response["Cache-Control"] = "private, max-age=300"
+    response["Vary"] = "Cookie"
+    return response
+
+
+@login_required
 @admin_required
 def farm_create(request):
     if request.method == "POST":
@@ -69,6 +86,8 @@ def farm_detail(request, pk):
     return render(request, "farms/detail.html", {
         "farm": farm,
         "operations": farm.operations.all(),
+        "map_style_url": settings.MAP_BASE_STYLE_URL,
+        "farm_bounds": list(farm.boundary.extent) if farm.boundary else None,
     })
 
 

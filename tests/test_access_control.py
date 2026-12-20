@@ -17,6 +17,26 @@ def test_owner_can_view_farm(client, user, farm):
 
 
 @pytest.mark.django_db
+def test_farm_detail_includes_focused_map(client, user, farm, settings):
+    from django.contrib.gis.geos import MultiPolygon, Polygon
+
+    settings.MAP_BASE_STYLE_URL = "https://maps.example.test/style.json"
+    farm.boundary = MultiPolygon(
+        Polygon.from_bbox((122.49, 10.54, 122.55, 10.60)), srid=4326
+    )
+    farm.save(update_fields=["boundary"])
+    client.force_login(user)
+
+    response = client.get(f"/farms/{farm.pk}/")
+
+    assert response.status_code == 200
+    assert b'id="farm-detail-map"' in response.content
+    assert b"https://maps.example.test/style.json" in response.content
+    assert b"122.49" in response.content
+    assert b"farm-detail-trees" in response.content
+
+
+@pytest.mark.django_db
 def test_other_user_cannot_view_farm(client, other_user, farm):
     client.force_login(other_user)
     resp = client.get(f"/farms/{farm.pk}/")
@@ -74,6 +94,30 @@ def test_boundary_tile_rejects_invalid_coordinates(client, user):
     client.force_login(user)
     response = client.get("/farms/tiles/2/8/0.pbf")
     assert response.status_code == 404
+
+
+@pytest.mark.django_db
+def test_tree_tile_is_scoped_to_visible_farms(
+    client, user, other_user, farm, monkeypatch
+):
+    from apps.farms.models import Farm
+
+    hidden_farm = Farm.objects.create(owner=other_user, name="Hidden Trees")
+    captured = {}
+
+    def fake_tile(farm_ids, zoom, tile_x, tile_y):
+        captured["farm_ids"] = set(map(str, farm_ids))
+        return b"tree-tile"
+
+    monkeypatch.setattr("apps.farms.views.farm_tree_vector_tile", fake_tile)
+    client.force_login(user)
+
+    response = client.get("/farms/tree-tiles/6/53/29.pbf")
+
+    assert response.status_code == 200
+    assert response.content == b"tree-tile"
+    assert captured["farm_ids"] == {str(farm.pk)}
+    assert str(hidden_farm.pk) not in captured["farm_ids"]
 
 
 @pytest.mark.django_db
@@ -155,6 +199,35 @@ def test_flight_tile_contains_visible_postgis_coverage(client, user, flight):
 
     assert response.status_code == 200
     assert response.content
+
+
+@pytest.mark.django_db
+def test_flight_track_tile_is_scoped(
+    client, user, other_user, farm, flight, monkeypatch
+):
+    from apps.farms.models import Farm
+    from apps.flights.models import Flight
+
+    hidden_farm = Farm.objects.create(owner=other_user, name="Hidden Track")
+    hidden_flight = Flight.objects.create(owner=other_user, name="Hidden Flight")
+    hidden_flight.farms.add(hidden_farm)
+    captured = {}
+
+    def fake_tile(flight_ids, zoom, tile_x, tile_y):
+        captured["flight_ids"] = set(map(str, flight_ids))
+        return b"track-tile"
+
+    monkeypatch.setattr(
+        "apps.flights.views.flight_track_vector_tile", fake_tile
+    )
+    client.force_login(user)
+
+    response = client.get("/flights/track-tiles/6/53/29.pbf")
+
+    assert response.status_code == 200
+    assert response.content == b"track-tile"
+    assert captured["flight_ids"] == {str(flight.pk)}
+    assert str(hidden_flight.pk) not in captured["flight_ids"]
 
 
 @pytest.mark.django_db

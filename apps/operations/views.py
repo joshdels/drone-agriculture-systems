@@ -12,7 +12,7 @@ from .forms import OperationForm
 def operation_create(request, farm_pk):
     farm = get_farm(request.user, farm_pk)
     if request.method == "POST":
-        form = OperationForm(request.POST)
+        form = OperationForm(request.POST, farm=farm)
         if form.is_valid():
             op = form.save(commit=False)
             op.farm = farm
@@ -20,7 +20,7 @@ def operation_create(request, farm_pk):
             messages.success(request, "Operation created.")
             return redirect(op)
     else:
-        form = OperationForm()
+        form = OperationForm(farm=farm)
     return render(request, "operations/form.html", {
         "form": form, "farm": farm, "mode": "create",
     })
@@ -40,13 +40,13 @@ def operation_detail(request, pk):
 def operation_edit(request, pk):
     op = get_operation(request.user, pk)
     if request.method == "POST":
-        form = OperationForm(request.POST, instance=op)
+        form = OperationForm(request.POST, instance=op, farm=op.farm)
         if form.is_valid():
             form.save()
             messages.success(request, "Operation updated.")
             return redirect(op)
     else:
-        form = OperationForm(instance=op)
+        form = OperationForm(instance=op, farm=op.farm)
     return render(request, "operations/form.html", {
         "form": form, "farm": op.farm, "mode": "edit", "operation": op,
     })

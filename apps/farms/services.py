@@ -8,7 +8,7 @@ import os
 import tempfile
 
 from django.db import connection
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.urls import reverse
 
 from apps.core.geospatial import vector
@@ -20,7 +20,18 @@ def portfolio_dashboard_data(user, farms):
     """Serialize the visible farm portfolio for the server-rendered dashboard."""
     from apps.core.access import visible_flights
 
-    farms = list(farms.annotate(operation_count=Count("operations")))
+    farms = list(
+        farms.annotate(
+            operation_count=Count("operations", distinct=True),
+            tree_count=Count("trees", distinct=True),
+            active_tree_count=Count(
+                "trees", filter=Q(trees__status="active"), distinct=True
+            ),
+            inactive_tree_count=Count(
+                "trees", filter=Q(trees__status="inactive"), distinct=True
+            ),
+        )
+    )
     total_area = sum(farm.area_hectares or 0 for farm in farms)
     flight_count = visible_flights(user).count()
     return {
@@ -49,6 +60,9 @@ def portfolio_dashboard_data(user, farms):
                     else "Area not set"
                 ),
                 "surveys": farm.operation_count,
+                "trees": farm.tree_count,
+                "activeTrees": farm.active_tree_count,
+                "inactiveTrees": farm.inactive_tree_count,
                 "status": "Boundary set" if farm.boundary else "Add boundary",
                 "updated": farm.updated_at.strftime("%d %b %Y"),
                 "url": farm.get_absolute_url(),
@@ -61,7 +75,16 @@ def portfolio_dashboard_data(user, farms):
 def portfolio_map_data(farms):
     """Return lightweight farm records for the portfolio map sidebar."""
     return list(
-        farms.annotate(operation_count=Count("operations"))
+        farms.annotate(
+            operation_count=Count("operations", distinct=True),
+            tree_count=Count("trees", distinct=True),
+            active_tree_count=Count(
+                "trees", filter=Q(trees__status="active"), distinct=True
+            ),
+            inactive_tree_count=Count(
+                "trees", filter=Q(trees__status="inactive"), distinct=True
+            ),
+        )
         .only(
             "id",
             "name",
@@ -71,6 +94,46 @@ def portfolio_map_data(farms):
             "boundary",
         )
     )
+
+
+def farm_tree_vector_tile(farm_ids, zoom, tile_x, tile_y):
+    """Build an authorized MVT containing current per-farm tree points."""
+    farm_ids = [str(farm_id) for farm_id in farm_ids]
+    if not farm_ids:
+        return b""
+
+    sql = """
+        WITH tile AS (
+            SELECT ST_TileEnvelope(%s, %s, %s) AS bounds
+        ), mvt_rows AS (
+            SELECT
+                tree.id::text AS id,
+                tree.farm_id::text AS farm_id,
+                tree.status,
+                tree.current_version,
+                ST_AsMVTGeom(
+                    ST_Transform(tree.location, 3857),
+                    tile.bounds,
+                    4096,
+                    64,
+                    true
+                ) AS geom
+            FROM trees_tree AS tree
+            CROSS JOIN tile
+            WHERE tree.farm_id = ANY(%s::uuid[])
+              AND ST_Intersects(
+                  ST_Transform(tree.location, 3857), tile.bounds
+              )
+        )
+        SELECT COALESCE(
+            ST_AsMVT(mvt_rows, 'trees', 4096, 'geom'), ''::bytea
+        )
+        FROM mvt_rows
+    """
+    with connection.cursor() as cursor:
+        cursor.execute(sql, [zoom, tile_x, tile_y, farm_ids])
+        tile = cursor.fetchone()[0]
+    return bytes(tile)
 
 
 def farm_boundary_vector_tile(farm_ids, zoom, tile_x, tile_y):

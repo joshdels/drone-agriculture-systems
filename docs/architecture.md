@@ -81,13 +81,17 @@ asset role, version, and checksum rather than creating duplicates.
 membership with one role. Every tenant-owned query begins from the current
 membership/organization; object IDs alone never authorize access.
 
-**Implemented now (interim, pre-tenancy):** there is no `Organization` yet.
-Access is centralized in `apps/core/access.py`: an **admin** is a Django staff
-user (`is_staff=True`) who sees and manages everything; a **manager** is a
-regular user assigned to farms via `Farm.managers` and gets read-only
-visibility of those farms and the flights that cover them (never an unassigned
-farm's context). When organization tenancy lands, these helpers become
-organization-scoped and the table below is the target.
+**Implemented transition:** `Organization` and `Membership` establish the
+company hierarchy. Active organization owners and managers receive company
+farm visibility, while `FarmAssignment` supports explicit manager-to-farm
+assignments. Django staff remains the write-capable administrator and legacy
+owner access remains for farms not yet assigned to an organization. Access is
+centralized in `apps/core/access.py`.
+
+The DRF API is mounted at `/api/`. Authenticated users receive the same scoped
+read visibility as the server-rendered application; writes are restricted to
+Django staff in this first API release. Tree revision history is read-only and
+tree writes use the revision service so editor attribution cannot be skipped.
 
 Initial role intent:
 

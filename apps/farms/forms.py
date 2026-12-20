@@ -23,7 +23,8 @@ class FarmForm(forms.ModelForm):
     class Meta:
         model = Farm
         fields = [
-            "name", "owner_name", "location", "description", "crop_type",
+            "organization", "name", "owner_name", "location", "description",
+            "crop_type",
             "managers",
         ]
         widgets = {

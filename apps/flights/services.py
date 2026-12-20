@@ -59,6 +59,7 @@ def flight_coverage_vector_tile(flight_ids, zoom, tile_x, tile_y):
             SELECT
                 flight.id::text AS id,
                 flight.name,
+                flight.status,
                 flight.flight_date::text AS flight_date,
                 flight.drone_model,
                 flight.coverage_hectares,
@@ -86,6 +87,71 @@ def flight_coverage_vector_tile(flight_ids, zoom, tile_x, tile_y):
         cursor.execute(sql, [zoom, tile_x, tile_y, flight_ids])
         tile = cursor.fetchone()[0]
     return bytes(tile)
+
+
+def flight_track_vector_tile(flight_ids, zoom, tile_x, tile_y):
+    """Build MVT layers for ordered flight paths and their GPS samples."""
+    flight_ids = [str(flight_id) for flight_id in flight_ids]
+    if not flight_ids:
+        return b""
+
+    sql = """
+        WITH tile AS (
+            SELECT ST_TileEnvelope(%s, %s, %s) AS bounds
+        ), paths AS (
+            SELECT
+                flight.id::text AS id,
+                flight.name,
+                ST_AsMVTGeom(
+                    ST_Transform(
+                        ST_MakeLine(point.location ORDER BY point.sequence),
+                        3857
+                    ),
+                    tile.bounds, 4096, 64, true
+                ) AS geom
+            FROM flights_flight AS flight
+            JOIN flights_flighttrackpoint AS point
+              ON point.flight_id = flight.id
+            CROSS JOIN tile
+            WHERE flight.id = ANY(%s::uuid[])
+            GROUP BY flight.id, flight.name, tile.bounds
+            HAVING COUNT(point.id) >= 2
+        ), points AS (
+            SELECT
+                point.id::text AS id,
+                point.flight_id::text AS flight_id,
+                point.sequence,
+                point.altitude,
+                point.captured_at::text AS captured_at,
+                ST_AsMVTGeom(
+                    ST_Transform(point.location, 3857),
+                    tile.bounds, 4096, 64, true
+                ) AS geom
+            FROM flights_flighttrackpoint AS point
+            CROSS JOIN tile
+            WHERE point.flight_id = ANY(%s::uuid[])
+              AND ST_Intersects(
+                  ST_Transform(point.location, 3857), tile.bounds
+              )
+        )
+        SELECT
+            COALESCE(
+                (SELECT ST_AsMVT(paths, 'flight_paths', 4096, 'geom')
+                 FROM paths),
+                ''::bytea
+            )
+            || COALESCE(
+                (SELECT ST_AsMVT(points, 'flight_points', 4096, 'geom')
+                 FROM points),
+                ''::bytea
+            )
+    """
+    with connection.cursor() as cursor:
+        cursor.execute(
+            sql, [zoom, tile_x, tile_y, flight_ids, flight_ids]
+        )
+        row = cursor.fetchone()
+    return bytes(row[0]) if row and row[0] else b""
 
 
 def apply_coverage_file(flight, uploaded_file):

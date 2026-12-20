@@ -11,6 +11,11 @@ urlpatterns = [
         views.farm_boundary_tile,
         name="boundary-tile",
     ),
+    path(
+        "tree-tiles/<int:zoom>/<int:tile_x>/<int:tile_y>.pbf",
+        views.farm_tree_tile,
+        name="tree-tile",
+    ),
     path("create/", views.farm_create, name="create"),
     path("<uuid:pk>/", views.farm_detail, name="detail"),
     path("<uuid:pk>/edit/", views.farm_edit, name="edit"),

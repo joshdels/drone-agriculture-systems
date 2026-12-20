@@ -16,10 +16,11 @@ A flight is **top-level**: a single drone flight can cover several farms, so it
 is linked to farms by a many-to-many (not nested under one survey/farm) and
 carries its own optional coverage footprint.
 
-**Implemented now (interim, pre-tenancy):** no `Organization`/`Membership`
-yet. `Farm.owner` is the creating admin and `Farm.managers` is a read-only
-assignment M2M; `Survey` is the `Operation` model; `Flight` already covers
-farms by M2M. See `apps/core/access.py` for visibility rules.
+**Implemented transition:** `Organization` and `Membership` provide the
+company hierarchy and record role, invitation source, membership status and
+join time. `Farm.organization` remains nullable so existing installations can
+migrate without inventing a company. Legacy `Farm.owner` remains during the
+transition. `FarmAssignment` is the auditable manager-to-farm relationship.
 
 ## Core records
 
@@ -34,6 +35,8 @@ farms by M2M. See `apps/core/access.py` for visibility rules.
 | Product | Survey, category, title, lifecycle/review status, footprint, capture time, source and lineage |
 | ProductAsset | Product, role, storage key, media type, size, checksum, CRS, bands, resolution, metadata, version |
 | AnalysisRun | Organization, method/version, inputs, parameters, status, reviewer, timings, error |
+| Tree | Farm, WGS84 point, active/inactive state, source product, current version |
+| TreeRevision | Immutable tree snapshot, version, editor, timestamp, reason and source product |
 | AnalysisLayer | Run, output product/asset, legend, units, statistics |
 | Observation | Farm/survey/product, geometry, tag, severity/confidence, author, review status, assignment |
 | FieldUpdate | Observation, status, note/photo, author and timestamp |
@@ -58,6 +61,22 @@ Use active/archived states for farms and products. Quarantine invalid uploads.
 Analysis records and audit history are append-oriented. A separate, authorized
 retention workflow performs permanent file and record deletion and records the
 outcome.
+
+Tree totals are calculated from current `Tree` records rather than stored as
+authoritative counters on `Farm`. Tree service/API writes append an immutable
+`TreeRevision` identifying the editor.
+
+Products remain farm-survey scoped: `Product -> Operation -> Farm`.
+`Operation.flight` optionally records the capture flight, allowing one flight
+to produce distinct surveys and products for several farms. `ProductKind` is
+an administrator-extensible classification with raster, vector, point, table,
+report and other data forms.
+
+For local review, `python manage.py seed_demo_data` idempotently creates three
+Philippine demo farms, nine products (including six valid WGS84 GeoTIFFs), 33
+versioned tree points, three flights, and 36 ordered GPS track points. Farm and
+flight maps serve these points and reconstructed paths as authorized vector
+tiles; source GeoTIFFs are not downloaded directly into MapLibre.
 
 ## Migration from the prototype
 

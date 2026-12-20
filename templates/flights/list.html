@@ -51,6 +51,7 @@
         </div>
         <div class="farm-meta">
           {% if flight.flight_date %}<span>{{ flight.flight_date }}</span>{% endif %}
+          <span>{{ flight.get_status_display }}</span>
           {% if flight.drone_model %}<span>{{ flight.drone_model }}</span>{% endif %}
           <span>{{ flight.visible_farms|length }} visible farm{{ flight.visible_farms|length|pluralize }}</span>
           <span>{{ flight.image_count }} images</span>
@@ -93,6 +94,7 @@
           </span>
           <span class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500">
             {% if flight.flight_date %}<span>{{ flight.flight_date }}</span>{% endif %}
+            <span>{{ flight.get_status_display }}</span>
             <span>{{ flight.image_total }} image{{ flight.image_total|pluralize }}</span>
             <span>{% if flight.coverage %}Mapped{% else %}No footprint{% endif %}</span>
           </span>
@@ -128,6 +130,8 @@
   (() => {
     const tileUrl = window.location.origin +
       "{% url 'flights:coverage-tile' 0 0 0 %}".replace("/0/0/0.pbf", "/{z}/{x}/{y}.pbf");
+    const trackTileUrl = window.location.origin +
+      "{% url 'flights:track-tile' 0 0 0 %}".replace("/0/0/0.pbf", "/{z}/{x}/{y}.pbf");
 
     const initMap = () => {
       const container = document.getElementById("flight-map");
@@ -147,6 +151,9 @@
         map.addSource("flights", {type: "vector", tiles: [tileUrl], minzoom: 0, maxzoom: 22});
         map.addLayer({id: "flight-fill", type: "fill", source: "flights", "source-layer": "flights", paint: {"fill-color": "#059669", "fill-opacity": 0.24}});
         map.addLayer({id: "flight-outline", type: "line", source: "flights", "source-layer": "flights", paint: {"line-color": "#047857", "line-width": 2.5}});
+        map.addSource("flight-tracks", {type: "vector", tiles: [trackTileUrl], minzoom: 0, maxzoom: 22});
+        map.addLayer({id: "flight-paths", type: "line", source: "flight-tracks", "source-layer": "flight_paths", paint: {"line-color": "#2563eb", "line-width": 3, "line-opacity": 0.9}});
+        map.addLayer({id: "flight-points", type: "circle", source: "flight-tracks", "source-layer": "flight_points", paint: {"circle-color": "#1d4ed8", "circle-radius": 4, "circle-stroke-color": "#ffffff", "circle-stroke-width": 1}});
         status.hidden = true;
       });
       map.on("error", () => {

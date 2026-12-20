@@ -1,4 +1,4 @@
-.PHONY: help install setup migrate migrations superuser dev-user run test check \
+.PHONY: help install setup migrate migrations superuser dev-user seed-demo run test check \
 	docker-up docker-down docker-migrate docker-test
 
 UV := uv
@@ -24,6 +24,9 @@ superuser: ## Create a Django superuser
 
 dev-user: ## Create/reset the documented DEBUG-only development login
 	$(MANAGE) create_dev_user --reset
+
+seed-demo: ## Seed three farms with GeoTIFFs, trees, and flight tracks
+	$(MANAGE) seed_demo_data
 
 run: ## Create the dev login and start Django
 	$(MANAGE) create_dev_user

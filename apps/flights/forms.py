@@ -20,7 +20,7 @@ class FlightForm(forms.ModelForm):
     class Meta:
         model = Flight
         fields = [
-            "name", "farms", "flight_date", "drone_model",
+            "name", "status", "farms", "flight_date", "drone_model",
             "flight_altitude", "sensor_type", "notes",
         ]
         widgets = {

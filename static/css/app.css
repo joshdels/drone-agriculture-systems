@@ -143,6 +143,10 @@ a {
   backdrop-filter: blur(8px);
 }
 
+.app-workspace {
+  min-height: 100dvh;
+}
+
 .org-switcher {
   display: flex;
   min-width: 0;
@@ -288,6 +292,12 @@ a {
   overflow: hidden;
 }
 
+.flight-detail-map-card {
+  display: flex;
+  min-height: 600px;
+  flex-direction: column;
+}
+
 .farm-map-list {
   max-height: 360px;
   overflow-y: auto;
@@ -321,12 +331,15 @@ a {
 
 .farm-map-panel {
   position: relative;
+  display: flex;
   min-height: 440px;
+  flex-direction: column;
 }
 
 .farm-map-canvas {
   width: 100%;
-  height: 440px;
+  min-height: 440px;
+  flex: 1;
   background: #e2e8f0;
 }
 
@@ -352,10 +365,13 @@ a {
     grid-template-columns: 360px minmax(0, 1fr);
   }
 
-  .farm-map-list,
-  .farm-map-canvas {
+  .farm-map-list {
     height: min(68vh, 720px);
     max-height: 720px;
+  }
+
+  .farm-map-canvas {
+    min-height: 560px;
   }
 
   .farm-map-panel {
@@ -407,6 +423,8 @@ a {
 }
 
 .metric-card {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
   padding: 18px;
 }
 
@@ -417,8 +435,10 @@ a {
   font-weight: 600;
 }
 
-.metric-card strong {
-  display: block;
+.metric-card .metric-value {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
   margin-top: 10px;
   color: #0f172a;
   font-size: 24px;
@@ -426,11 +446,97 @@ a {
   letter-spacing: -0.03em;
 }
 
-.metric-card span {
-  display: block;
+.metric-card .metric-unit {
+  color: #94a3b8;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: normal;
+}
+
+.metric-card .metric-detail {
+  align-self: end;
   margin-top: 10px;
   font-size: 11px;
   font-weight: 500;
+}
+
+.overview-layout {
+  display: flex;
+  flex-direction: column;
+}
+
+.overview-detail-grid {
+  display: grid;
+  flex: 1;
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.overview-activity-card,
+.weather-card {
+  display: flex;
+  min-height: 360px;
+  flex-direction: column;
+}
+
+.overview-chart-body,
+.weather-card-body {
+  flex: 1;
+}
+
+.overview-chart {
+  height: 100%;
+  min-height: 280px;
+}
+
+.weather-card-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.weather-metrics {
+  display: grid;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 24px;
+}
+
+.weather-metric {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid #e7ebe2;
+  border-radius: 10px;
+  padding: 12px;
+  background: #f8fafc;
+}
+
+.weather-metric-icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  place-items: center;
+  border-radius: 10px;
+  color: #0369a1;
+  background: #e0f2fe;
+}
+
+.weather-metric-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.weather-metric dt {
+  color: #64748b;
+  font-size: 11px;
+}
+
+.weather-metric dd {
+  margin-top: 2px;
+  color: #1e293b;
+  font-size: 13px;
+  font-weight: 650;
 }
 
 .section-header {
@@ -873,12 +979,43 @@ a {
 }
 
 @media (min-width: 1024px) {
+  html:has(.overview-layout),
+  body:has(.overview-layout),
+  .app-shell:has(.overview-layout) {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .app-workspace {
+    display: grid;
+    height: 100dvh;
+    min-height: 0;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .app-main:has(.overview-layout) {
+    min-height: 0;
+    overflow: hidden;
+  }
   .topbar { padding: 0 32px; }
+  .overview-layout {
+    height: 100%;
+  }
+  .overview-detail-grid,
+  .overview-activity-card,
+  .weather-card,
+  .overview-chart-body,
+  .overview-chart { min-height: 0; }
   .metric-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
   .login-shell { grid-template-columns: minmax(0, 1.1fr) minmax(480px, 0.9fr); }
   .login-story { display: block; }
   .login-mobile-brand { display: none; }
   .login-form-side { padding: 48px; }
+}
+
+@media (min-width: 1280px) {
+  .overview-detail-grid {
+    grid-template-columns: minmax(0, 1.55fr) minmax(320px, 0.75fr);
+  }
 }
 
 @media (max-width: 639px) {

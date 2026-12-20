@@ -1,14 +1,5 @@
-# Compile the React application once; Django serves the versioned output.
-FROM node:22-bookworm-slim AS frontend-builder
-
-WORKDIR /build/frontend
-COPY frontend/package.json frontend/package-lock.json ./
-RUN npm ci --no-audit --no-fund
-COPY frontend/ ./
-COPY static/ /build/static/
-RUN npm run build
-
-# Django application image.
+# Django application image. The server-rendered frontend uses CDN-hosted
+# Tailwind/Flowbite/MapLibre assets and requires no Node build stage.
 # GeoDjango loads GDAL/GEOS/PROJ from the operating system; Rasterio and Fiona
 # provide their own Python-side geospatial wheels.
 FROM python:3.12-slim-bookworm
@@ -37,7 +28,6 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-install-project --inexact
 
 COPY . .
-COPY --from=frontend-builder /build/static/frontend /app/static/frontend
 
 EXPOSE 8000
 

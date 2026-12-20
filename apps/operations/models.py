@@ -18,6 +18,14 @@ class Operation(UUIDTimeStampedModel):
     farm = models.ForeignKey(
         "farms.Farm", on_delete=models.CASCADE, related_name="operations"
     )
+    flight = models.ForeignKey(
+        "flights.Flight",
+        on_delete=models.PROTECT,
+        related_name="operations",
+        null=True,
+        blank=True,
+        help_text="Optional capture flight that produced this survey.",
+    )
     name = models.CharField(max_length=200)
     operation_type = models.CharField(
         max_length=40, choices=Type.choices, default=Type.GENERAL_MAPPING

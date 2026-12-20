@@ -53,6 +53,7 @@ npm --prefix frontend run build
 cp .env.example .env
 # For a host PostgreSQL server, set POSTGRES_HOST=localhost.
 uv run python manage.py migrate
+uv run python manage.py seed_demo_data
 uv run python manage.py createsuperuser
 uv run python manage.py runserver
 ```

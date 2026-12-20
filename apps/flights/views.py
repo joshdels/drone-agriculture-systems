@@ -17,6 +17,7 @@ from .services import (
     add_images,
     apply_coverage_file,
     flight_coverage_vector_tile,
+    flight_track_vector_tile,
     flight_map_data,
     visible_flight_catalog,
 )
@@ -45,6 +46,22 @@ def flight_coverage_tile(request, zoom, tile_x, tile_y):
 
     flight_ids = visible_flights(request.user).values_list("id", flat=True)
     tile = flight_coverage_vector_tile(flight_ids, zoom, tile_x, tile_y)
+    response = HttpResponse(tile, content_type="application/vnd.mapbox-vector-tile")
+    response["Cache-Control"] = "private, max-age=300"
+    response["Vary"] = "Cookie"
+    return response
+
+
+@login_required
+def flight_track_tile(request, zoom, tile_x, tile_y):
+    if not 0 <= zoom <= 22:
+        raise Http404("Unsupported zoom level.")
+    max_coordinate = (1 << zoom) - 1
+    if not (0 <= tile_x <= max_coordinate and 0 <= tile_y <= max_coordinate):
+        raise Http404("Tile is outside the map.")
+
+    flight_ids = visible_flights(request.user).values_list("id", flat=True)
+    tile = flight_track_vector_tile(flight_ids, zoom, tile_x, tile_y)
     response = HttpResponse(tile, content_type="application/vnd.mapbox-vector-tile")
     response["Cache-Control"] = "private, max-age=300"
     response["Vary"] = "Cookie"
@@ -83,7 +100,9 @@ def flight_detail(request, pk):
     return render(request, "flights/detail.html", {
         "flight": flight,
         "covered_farms": covered_farms,
-        "images": flight.images.all(),
+        "map_style_url": settings.MAP_BASE_STYLE_URL,
+        "flight_bounds": list(flight.coverage.extent) if flight.coverage else None,
+        "nav_active": "flights",
     })
 
 

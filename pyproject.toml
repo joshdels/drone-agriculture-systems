@@ -23,6 +23,7 @@ dependencies = [
     "exifread==3.0.0",
     "python-dotenv==1.0.1",
     "dj-database-url==2.3.0",
+    "djangorestframework>=3.17.2",
 ]
 
 [dependency-groups]

@@ -15,6 +15,7 @@
     <p class="mt-1 text-sm text-slate-500">
       {% if flight.flight_date %}{{ flight.flight_date }}{% endif %}
       {% if flight.drone_model %} · {{ flight.drone_model }}{% endif %}
+      · {{ flight.get_status_display }}
       · {{ flight.image_count }} images
     </p>
   </div>
@@ -32,6 +33,7 @@
     <div class="card p-5">
       <h2 class="text-sm font-bold text-slate-900">Flight details</h2>
       <dl class="detail-list mt-4">
+        <div><dt>Status</dt><dd>{{ flight.get_status_display }}</dd></div>
         <div><dt>Date</dt><dd>{{ flight.flight_date|default:"—" }}</dd></div>
         <div><dt>Drone</dt><dd>{{ flight.drone_model|default:"—" }}</dd></div>
         <div><dt>Altitude</dt><dd>{% if flight.flight_altitude %}{{ flight.flight_altitude }} m{% else %}—{% endif %}</dd></div>
@@ -57,30 +59,98 @@
     </div>
   </div>
 
-  <div class="card overflow-hidden">
-    <div class="section-header"><div><h2>Images</h2><p>Original uploads (never modified)</p></div></div>
-    <div class="divide-y divide-slate-100">
-      {% for image in images %}
-      <div class="farm-row">
-        <div class="farm-thumb" aria-hidden="true"><i data-lucide="image"></i></div>
-        <div class="min-w-0 flex-1">
-          <h3 class="truncate">{{ image.original_filename }}</h3>
-          <div class="farm-meta">
-            {% if image.capture_timestamp %}<span>{{ image.capture_timestamp }}</span>{% endif %}
-            {% if image.latitude %}<span>{{ image.latitude|floatformat:5 }}, {{ image.longitude|floatformat:5 }}</span>{% endif %}
-          </div>
-        </div>
+  <section class="card flight-detail-map-card overflow-hidden" aria-labelledby="flight-detail-map-title">
+    <div class="section-header">
+      <div>
+        <h2 id="flight-detail-map-title">Flight map</h2>
+        <p>Coverage footprint and recorded flight path</p>
       </div>
-      {% empty %}
-      <div class="empty-state">
-        <p class="title">No images uploaded</p>
-        <p class="detail">{% if request.user.is_staff %}Upload the raw photographs for this flight.{% else %}Images will appear here once uploaded.{% endif %}</p>
-        {% if request.user.is_staff %}
-        <a class="btn btn-brand mt-4 inline-flex" href="{% url 'flights:upload' flight.pk %}"><i data-lucide="upload"></i> Upload images</a>
-        {% endif %}
+      <div class="flex items-center gap-3 text-xs text-slate-600" aria-label="Flight map legend">
+        <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-emerald-600"></span>Coverage</span>
+        <span class="inline-flex items-center gap-1.5"><span class="h-0.5 w-4 bg-blue-600"></span>Track</span>
       </div>
-      {% endfor %}
     </div>
-  </div>
+    <div class="relative min-h-0 flex-1">
+      <div id="flight-detail-map" class="h-full min-h-[440px] w-full" role="application"
+           aria-label="Interactive coverage and flight path map for {{ flight.name }}"></div>
+      <div id="flight-detail-map-status" class="farm-map-status" role="status">
+        <i data-lucide="loader-circle" class="animate-spin"></i>
+        <span>Loading flight map…</span>
+      </div>
+    </div>
+    <noscript>
+      <div class="empty-state"><p class="title">Map requires JavaScript</p><p class="detail">Flight details and covered farms remain available.</p></div>
+    </noscript>
+  </section>
 </div>
+{{ flight_bounds|json_script:"flight-detail-bounds" }}
+{% endblock %}
+
+{% block scripts %}
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.1.0/dist/maplibre-gl.css">
+<script src="https://unpkg.com/maplibre-gl@5.1.0/dist/maplibre-gl.js"></script>
+<script>
+  (() => {
+    const container = document.getElementById("flight-detail-map");
+    const status = document.getElementById("flight-detail-map-status");
+    if (!container || !window.maplibregl) {
+      if (status) status.innerHTML = "<span>Map unavailable. Flight records remain available.</span>";
+      return;
+    }
+
+    const flightId = "{{ flight.pk|escapejs }}";
+    const coverageTileUrl = window.location.origin +
+      "{% url 'flights:coverage-tile' 0 0 0 %}".replace("/0/0/0.pbf", "/{z}/{x}/{y}.pbf");
+    const trackTileUrl = window.location.origin +
+      "{% url 'flights:track-tile' 0 0 0 %}".replace("/0/0/0.pbf", "/{z}/{x}/{y}.pbf");
+    const bounds = JSON.parse(document.getElementById("flight-detail-bounds").textContent);
+    const map = new maplibregl.Map({
+      container,
+      style: "{{ map_style_url|escapejs }}",
+      center: [121.0, 15.5],
+      zoom: 6
+    });
+    map.addControl(new maplibregl.NavigationControl(), "top-right");
+
+    map.on("load", () => {
+      map.addSource("flight-coverage", {
+        type: "vector", tiles: [coverageTileUrl], minzoom: 0, maxzoom: 22
+      });
+      map.addLayer({
+        id: "flight-detail-fill", type: "fill", source: "flight-coverage",
+        "source-layer": "flights", filter: ["==", ["get", "id"], flightId],
+        paint: {"fill-color": "#059669", "fill-opacity": 0.24}
+      });
+      map.addLayer({
+        id: "flight-detail-outline", type: "line", source: "flight-coverage",
+        "source-layer": "flights", filter: ["==", ["get", "id"], flightId],
+        paint: {"line-color": "#047857", "line-width": 2.5}
+      });
+      map.addSource("flight-track", {
+        type: "vector", tiles: [trackTileUrl], minzoom: 0, maxzoom: 22
+      });
+      map.addLayer({
+        id: "flight-detail-path", type: "line", source: "flight-track",
+        "source-layer": "flight_paths", filter: ["==", ["get", "id"], flightId],
+        paint: {"line-color": "#2563eb", "line-width": 3, "line-opacity": 0.9}
+      });
+      map.addLayer({
+        id: "flight-detail-points", type: "circle", source: "flight-track",
+        "source-layer": "flight_points", filter: ["==", ["get", "flight_id"], flightId],
+        paint: {"circle-color": "#1d4ed8", "circle-radius": 4, "circle-stroke-color": "#ffffff", "circle-stroke-width": 1}
+      });
+      if (bounds) {
+        map.fitBounds(
+          [[bounds[0], bounds[1]], [bounds[2], bounds[3]]],
+          {padding: 56, maxZoom: 17, duration: 0}
+        );
+      }
+      status.hidden = true;
+    });
+    map.on("error", () => {
+      status.hidden = false;
+      status.innerHTML = "<span>Some map data could not load. Flight records remain available.</span>";
+    });
+  })();
+</script>
 {% endblock %}

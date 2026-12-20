@@ -20,6 +20,8 @@ class Farm(UUIDTimeStampedModel):
         settings.AUTH_USER_MODEL,
         related_name="assigned_farms",
         blank=True,
+        through="FarmAssignment",
+        through_fields=("farm", "user"),
     )
     name = models.CharField(max_length=200)
     owner_name = models.CharField(max_length=200, blank=True)
@@ -43,3 +45,42 @@ class Farm(UUIDTimeStampedModel):
 
     def get_absolute_url(self):
         return reverse("farms:detail", args=[self.pk])
+    organization = models.ForeignKey(
+        "accounts.Organization",
+        on_delete=models.PROTECT,
+        related_name="farms",
+        null=True,
+        blank=True,
+        help_text="Company that owns this farm; optional for legacy farms.",
+    )
+
+
+class FarmAssignment(UUIDTimeStampedModel):
+    """An explicit, auditable manager assignment to a farm."""
+
+    farm = models.ForeignKey(
+        Farm, on_delete=models.CASCADE, related_name="assignments"
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="farm_assignments",
+    )
+    assigned_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        related_name="farm_assignments_made",
+        null=True,
+        blank=True,
+    )
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["farm", "user"], name="unique_farm_assignment"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.user} manages {self.farm}"

@@ -6,7 +6,8 @@ under `apps/`.
 
 ## 1. Target domain model
 
-Target shape (aspirational — Organization/Membership tenancy is a later phase):
+Target shape (Organization/Membership and tree inventory are now implemented
+as a backwards-compatible transition):
 
 ```text
 User ── Membership ── Organization
@@ -42,9 +43,9 @@ User ── Membership ── Organization
 All access is granted through active organization membership. Never rely only
 on a user FK once organization tenancy is introduced.
 
-### Implemented now (interim, pre-tenancy)
+### Implemented transition
 
-Until Organization/Membership lands, access uses a simpler model:
+Legacy farms without an organization continue to use the simpler model:
 
 ```text
 User (is_staff = admin)
@@ -60,14 +61,13 @@ User (is_staff = admin)
 - An **admin** is a Django staff user (`is_staff=True`): sees every farm and
   everything beneath it, and is the only role that may create, edit or delete
   farms, operations and flights.
-- A **manager** is a regular user, assigned to farms through `Farm.managers`.
-  They see only their assigned farms (and the flights that cover them, farm by
-  farm — a flight touching an unassigned farm does not reveal that farm),
-  read-only.
+- Active organization owners/managers see their company's farms. Regular users
+  may also be assigned through the auditable `FarmAssignment` relation and see
+  only assigned farms (plus the flights covering those farms), read-only.
 - Visibility lives in `apps/core/access.py` (`is_admin`, `admin_required`,
   `visible_farms`, `visible_flights`); views stay thin and deny by default.
-- This is interim. Do not build full org tenancy until its phase; when it
-  arrives, these helpers become organization-scoped.
+- `Farm.organization` remains nullable only for migration compatibility. New
+  company-owned farms should set it; authorization remains deny-by-default.
 
 ## 2. Coding conventions
 

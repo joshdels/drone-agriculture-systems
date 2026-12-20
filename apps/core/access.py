@@ -8,8 +8,8 @@ Access model (interim, pre-tenancy):
 - A **manager** is a regular user. They see only the farms they are assigned
   to (``Farm.managers``) and everything beneath those farms, read-only.
 
-Full Organization/Membership tenancy is a later phase; these helpers keep the
-visibility rules in one place so views stay small and consistent.
+Organization membership extends this interim access model while legacy farms
+without an organization continue to use owner/manager visibility.
 """
 from functools import wraps
 
@@ -46,7 +46,17 @@ def visible_farms(user):
 
     if is_admin(user):
         return Farm.objects.all()
-    return Farm.objects.filter(Q(owner=user) | Q(managers=user)).distinct()
+    if not user.is_authenticated:
+        return Farm.objects.none()
+    return Farm.objects.filter(
+        Q(owner=user)
+        | Q(assignments__user=user, assignments__is_active=True)
+        | Q(
+            organization__memberships__user=user,
+            organization__memberships__status="active",
+            organization__memberships__role__in=["owner", "manager"],
+        )
+    ).distinct()
 
 
 # Backwards-compatible alias (previous name).

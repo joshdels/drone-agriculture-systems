@@ -14,6 +14,7 @@ urlpatterns = [
     path("flights/", include("apps.flights.urls")),
     path("products/", include("apps.products.urls")),
     path("analysis/", include("apps.analysis.urls")),
+    path("api/", include("apps.api.urls")),
     path("", RedirectView.as_view(pattern_name="overview:index", permanent=False)),
 ]
 

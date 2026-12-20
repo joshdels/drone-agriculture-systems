@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     # GeoDjango
     "django.contrib.gis",
+    "rest_framework",
     # Local apps
     "apps.core",
     "apps.accounts",
@@ -61,7 +62,19 @@ INSTALLED_APPS = [
     "apps.processing",
     "apps.products",
     "apps.analysis",
+    "apps.trees",
+    "apps.api",
 ]
+
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.SessionAuthentication",
+        "rest_framework.authentication.BasicAuthentication",
+    ],
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.IsAuthenticated",
+    ],
+}
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",

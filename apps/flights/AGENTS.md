@@ -2,7 +2,8 @@
 
 Read `apps/AGENTS.md` first.
 
-- Owns `Flight` and `FlightImage`. A `Flight` is a **top-level** capture event,
+- Owns `Flight`, `FlightImage`, and ordered `FlightTrackPoint` GPS samples. A
+  `Flight` is a **top-level** capture event,
   not nested under one farm: it relates to `Farm` many-to-many and carries its
   own optional `coverage` footprint. A survey may reference a flight; a flight
   is optional.
@@ -13,6 +14,6 @@ Read `apps/AGENTS.md` first.
   names in list, map, or detail.
 - `services.py` holds image ingestion (validate type/size, store under a
   UUID key, extract EXIF after the file is on disk), coverage ingestion, and
-  the tenant-scoped coverage vector-tile builder.
+  tenant-scoped coverage and flight-track vector-tile builders.
 - Image/coverage uploads follow the same rules as farm boundaries: temp file,
   no filename-as-path, normalize to EPSG:4326, report invalid input.

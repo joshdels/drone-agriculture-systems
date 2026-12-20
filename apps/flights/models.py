@@ -15,6 +15,11 @@ class Flight(UUIDTimeStampedModel):
     optional ``coverage`` footprint is normalized to WGS84.
     """
 
+    class Status(models.TextChoices):
+        PLANNED = "planned", "Planned"
+        PROCESSING = "processing", "Processing"
+        DELIVERED = "delivered", "Delivered"
+
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -29,6 +34,9 @@ class Flight(UUIDTimeStampedModel):
         blank=True,
     )
     name = models.CharField(max_length=200)
+    status = models.CharField(
+        max_length=16, choices=Status.choices, default=Status.PLANNED
+    )
     flight_date = models.DateField(null=True, blank=True)
     drone_model = models.CharField(max_length=120, blank=True)
     flight_altitude = models.FloatField(
@@ -81,3 +89,29 @@ class FlightImage(UUIDModel):
 
     def __str__(self):
         return self.original_filename
+
+
+class FlightTrackPoint(UUIDModel):
+    """One ordered GPS sample used to reconstruct a flight path."""
+
+    flight = models.ForeignKey(
+        Flight, on_delete=models.CASCADE, related_name="track_points"
+    )
+    sequence = models.PositiveIntegerField()
+    location = gis_models.PointField(srid=settings.DEFAULT_SRID)
+    captured_at = models.DateTimeField(null=True, blank=True)
+    altitude = models.FloatField(
+        null=True, blank=True, help_text="Metres above ground level."
+    )
+
+    class Meta:
+        ordering = ["flight_id", "sequence"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["flight", "sequence"],
+                name="unique_flight_track_sequence",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.flight} track point {self.sequence}"

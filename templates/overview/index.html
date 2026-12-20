@@ -3,6 +3,7 @@
 {% block title %}Overview — Verdant{% endblock %}
 
 {% block content %}
+<div class="overview-layout">
 <section class="page-heading">
   <div>
     <p class="eyebrow">Dashboard</p>
@@ -25,36 +26,36 @@
 <section class="metric-grid" aria-label="Portfolio totals">
   <div class="card metric-card">
     <p>Total area covered</p>
-    <strong>{{ data.metrics.area }} <span class="text-base font-semibold text-slate-400">ha</span></strong>
-    <span class="text-brand">Mapped farm boundaries</span>
+    <strong class="metric-value">{{ data.metrics.area }} <span class="metric-unit">ha</span></strong>
+    <span class="metric-detail text-brand">Mapped farm boundaries</span>
   </div>
   <div class="card metric-card">
     <p>Flights flown</p>
-    <strong>{{ data.metrics.flights }}</strong>
-    <span class="text-slate-500">Capture sessions</span>
+    <strong class="metric-value">{{ data.metrics.flights }}</strong>
+    <span class="metric-detail text-slate-500">Capture sessions</span>
   </div>
   <div class="card metric-card">
     <p>{% if data.isAdmin %}Farms{% else %}Assigned farms{% endif %}</p>
-    <strong>{{ data.metrics.farms }}</strong>
-    <span class="text-slate-500">In your portfolio</span>
+    <strong class="metric-value">{{ data.metrics.farms }}</strong>
+    <span class="metric-detail text-slate-500">In your portfolio</span>
   </div>
   <div class="card metric-card">
     <p>Surveys</p>
-    <strong>{{ data.metrics.surveys }}</strong>
-    <span class="text-slate-500">Across all farms</span>
+    <strong class="metric-value">{{ data.metrics.surveys }}</strong>
+    <span class="metric-detail text-slate-500">Across all farms</span>
   </div>
 </section>
 
-<div class="mt-8 grid gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(320px,0.75fr)]">
-  <div class="card overflow-hidden">
+<div class="overview-detail-grid">
+  <div class="card overview-activity-card overflow-hidden">
     <div class="section-header">
       <div>
         <h2>Capture activity</h2>
         <p>Flights and surveys over the last 6 months</p>
       </div>
     </div>
-    <div class="p-5">
-      <div id="activity-chart" class="h-[280px] w-full" role="img"
+    <div class="overview-chart-body p-5">
+      <div id="activity-chart" class="overview-chart w-full" role="img"
            aria-label="Monthly flights and surveys for the last six months.">
       </div>
       <noscript>
@@ -80,8 +81,8 @@
     </div>
   </div>
 
-  <div class="space-y-6">
-    <div class="card overflow-hidden">
+  <div class="h-full">
+    <div class="card weather-card h-full overflow-hidden">
       <div class="section-header">
         <div>
           <h2>Current weather</h2>
@@ -91,7 +92,7 @@
           <i data-lucide="cloud-sun"></i>
         </span>
       </div>
-      <div class="p-5">
+      <div class="weather-card-body p-5">
         {% if data.weather.available %}
         <div class="flex items-baseline gap-2">
           <span class="text-4xl font-bold tracking-[-0.02em] text-slate-900">
@@ -99,18 +100,27 @@
           </span>
           <span class="text-sm font-medium text-slate-500">{{ data.weather.summary }}</span>
         </div>
-        <dl class="mt-4 grid grid-cols-3 gap-3 text-center">
-          <div>
-            <dt class="text-xs text-slate-500">Humidity</dt>
-            <dd class="mt-1 text-sm font-semibold text-slate-800">{{ data.weather.humidity }}%</dd>
+        <dl class="weather-metrics">
+          <div class="weather-metric">
+            <span class="weather-metric-icon" aria-hidden="true"><i data-lucide="droplets"></i></span>
+            <div>
+              <dt>Humidity</dt>
+              <dd>{{ data.weather.humidity }}%</dd>
+            </div>
           </div>
-          <div>
-            <dt class="text-xs text-slate-500">Wind</dt>
-            <dd class="mt-1 text-sm font-semibold text-slate-800">{{ data.weather.wind }} {{ data.weather.units.wind }}</dd>
+          <div class="weather-metric">
+            <span class="weather-metric-icon" aria-hidden="true"><i data-lucide="wind"></i></span>
+            <div>
+              <dt>Wind speed</dt>
+              <dd>{{ data.weather.wind }} {{ data.weather.units.wind }}</dd>
+            </div>
           </div>
-          <div>
-            <dt class="text-xs text-slate-500">Rain</dt>
-            <dd class="mt-1 text-sm font-semibold text-slate-800">{{ data.weather.precipitation }} {{ data.weather.units.precipitation }}</dd>
+          <div class="weather-metric">
+            <span class="weather-metric-icon" aria-hidden="true"><i data-lucide="cloud-rain"></i></span>
+            <div>
+              <dt>Rainfall</dt>
+              <dd>{{ data.weather.precipitation }} {{ data.weather.units.precipitation }}</dd>
+            </div>
           </div>
         </dl>
         {% else %}
@@ -124,6 +134,7 @@
       </div>
     </div>
   </div>
+</div>
 </div>
 
 {{ data.activity|json_script:"activity-data" }}

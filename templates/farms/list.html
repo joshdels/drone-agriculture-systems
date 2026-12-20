@@ -106,10 +106,8 @@
         <span class="min-w-0 flex-1">
           <strong class="block truncate text-sm text-slate-900">{{ farm.name }}</strong>
           <span class="mt-1 block truncate text-xs text-slate-500">{{ farm.location|default:"Location not set" }}</span>
-          <span class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500">
+          <span class="mt-2 block text-xs text-slate-500">
             <span>{% if farm.area_hectares is not None %}{{ farm.area_hectares|floatformat:1 }} ha{% else %}Area not set{% endif %}</span>
-            <span>{{ farm.operation_count }} survey{{ farm.operation_count|pluralize }}</span>
-            <span>{% if farm.boundary %}Mapped{% else %}No boundary{% endif %}</span>
           </span>
         </span>
         <i data-lucide="chevron-right" aria-hidden="true"></i>
@@ -145,6 +143,8 @@
   (() => {
     const tileUrl = window.location.origin +
       "{% url 'farms:boundary-tile' 0 0 0 %}".replace("/0/0/0.pbf", "/{z}/{x}/{y}.pbf");
+    const treeTileUrl = window.location.origin +
+      "{% url 'farms:tree-tile' 0 0 0 %}".replace("/0/0/0.pbf", "/{z}/{x}/{y}.pbf");
 
     const initMap = () => {
       const container = document.getElementById("farm-map");
@@ -164,6 +164,20 @@
         map.addSource("farms", {type: "vector", tiles: [tileUrl], minzoom: 0, maxzoom: 22});
         map.addLayer({id: "farm-fill", type: "fill", source: "farms", "source-layer": "farms", paint: {"fill-color": "#059669", "fill-opacity": 0.2}});
         map.addLayer({id: "farm-outline", type: "line", source: "farms", "source-layer": "farms", paint: {"line-color": "#047857", "line-width": 2}});
+        map.addSource("trees", {type: "vector", tiles: [treeTileUrl], minzoom: 0, maxzoom: 22});
+        map.addLayer({
+          id: "farm-trees",
+          type: "circle",
+          source: "trees",
+          "source-layer": "trees",
+          paint: {
+            "circle-color": ["match", ["get", "status"], "active", "#16a34a", "inactive", "#dc2626", "#64748b"],
+            "circle-radius": ["interpolate", ["linear"], ["zoom"], 6, 3, 12, 6, 18, 9],
+            "circle-stroke-color": "#ffffff",
+            "circle-stroke-width": 1,
+            "circle-opacity": 0.9
+          }
+        });
         status.hidden = true;
       });
       map.on("error", () => {
