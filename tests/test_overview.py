@@ -17,16 +17,27 @@ def test_overview_requires_login(client):
     assert resp.status_code == 302
 
 
+def test_root_renders_public_landing_page(client):
+    resp = client.get("/")
+    assert resp.status_code == 200
+    assert b"Turn drone imagery into clear farm decisions" in resp.content
+    assert b"Request a demo" in resp.content
+    assert b'href="/accounts/login/"' in resp.content
+
+
 @pytest.mark.django_db
-def test_root_redirects_to_overview(client, user):
+def test_landing_page_links_authenticated_user_to_portal(client, user):
     client.force_login(user)
     resp = client.get("/")
-    assert resp.status_code == 302
-    assert resp["Location"] == "/overview/"
+    assert resp.status_code == 200
+    assert b'href="/accounts/home/"' in resp.content
+    assert b"Open portal" in resp.content
 
 
 @pytest.mark.django_db
 def test_overview_renders_totals_and_chart(client, user, farm, flight, operation):
+    user.is_staff = True
+    user.save(update_fields=["is_staff"])
     farm.area_hectares = 12.5
     farm.save(update_fields=["area_hectares"])
     client.force_login(user)

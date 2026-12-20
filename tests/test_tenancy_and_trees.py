@@ -33,6 +33,31 @@ def test_active_company_manager_sees_all_company_farms(user, other_user):
     assert hidden not in visible_farms(user)
 
 
+@pytest.mark.parametrize(
+    "role",
+    [
+        Membership.Role.ANALYST,
+        Membership.Role.FIELD_STAFF,
+        Membership.Role.VIEWER,
+    ],
+)
+def test_active_company_read_roles_see_company_farms(
+    user, other_user, role
+):
+    organization = Organization.objects.create(name="Client Company")
+    Membership.objects.create(
+        organization=organization,
+        user=user,
+        role=role,
+        status=Membership.Status.ACTIVE,
+    )
+    farm = Farm.objects.create(
+        organization=organization, owner=other_user, name="Company Farm"
+    )
+
+    assert farm in visible_farms(user)
+
+
 def test_explicit_farm_assignment_preserves_manager_relationship(
     user, other_user
 ):

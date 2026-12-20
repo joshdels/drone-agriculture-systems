@@ -5,8 +5,8 @@ Access model (interim, pre-tenancy):
 - An **admin** is a Django staff user (``is_staff=True``). Admins see every
   farm and everything beneath it, and are the only role that may create,
   edit or delete farms, operations and flights.
-- A **manager** is a regular user. They see only the farms they are assigned
-  to (``Farm.managers``) and everything beneath those farms, read-only.
+- A regular user sees explicitly assigned farms and, when they have an active
+  organization membership, that company's farms and results, read-only.
 
 Organization membership extends this interim access model while legacy farms
 without an organization continue to use owner/manager visibility.
@@ -37,8 +37,8 @@ def admin_required(view):
 def visible_farms(user):
     """Farms this user may see.
 
-    Admins see everything. Everyone else sees farms they own (the creator)
-    or are assigned to as a manager (read-only).
+    Admins see everything. Everyone else sees farms they own, farms explicitly
+    assigned to them, and farms belonging to any active company membership.
     """
     from django.db.models import Q
 
@@ -54,7 +54,7 @@ def visible_farms(user):
         | Q(
             organization__memberships__user=user,
             organization__memberships__status="active",
-            organization__memberships__role__in=["owner", "manager"],
+            organization__status="active",
         )
     ).distinct()
 

@@ -95,6 +95,51 @@ def overview_dashboard_data(user):
     }
 
 
+def client_portal_data(user):
+    """Company-scoped farm and published-result summary for client users."""
+    from apps.accounts.services import primary_membership
+    from apps.analysis.models import Analysis
+    from apps.core.access import visible_farms
+    from apps.operations.models import Operation
+    from apps.products.models import Product
+
+    farms = visible_farms(user)
+    operations = Operation.objects.filter(farm__in=farms)
+    products = Product.objects.filter(operation__farm__in=farms)
+    analyses = Analysis.objects.filter(product__operation__farm__in=farms)
+    membership = primary_membership(user)
+
+    farm_cards = []
+    for farm in farms.order_by("name"):
+        latest_survey = operations.filter(farm=farm).first()
+        farm_cards.append({
+            "farm": farm,
+            "survey_count": operations.filter(farm=farm).count(),
+            "product_count": products.filter(operation__farm=farm).count(),
+            "latest_survey": latest_survey,
+        })
+
+    return {
+        "organization": membership.organization if membership else None,
+        "role": membership.get_role_display() if membership else "Client",
+        "metrics": {
+            "farms": farms.count(),
+            "surveys": operations.count(),
+            "products": products.count(),
+            "completed_analyses": analyses.filter(
+                status=Analysis.Status.COMPLETED
+            ).count(),
+        },
+        "farms": farm_cards,
+        "recent_products": products.select_related(
+            "operation", "operation__farm", "kind"
+        ).order_by("-created_at")[:6],
+        "recent_analyses": analyses.select_related(
+            "product", "product__operation", "product__operation__farm"
+        ).order_by("-created_at")[:6],
+    }
+
+
 def _activity_series(flights, farms):
     """Flights flown and surveys captured per month for the last 6 months.
 

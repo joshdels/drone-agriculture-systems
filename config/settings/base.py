@@ -99,6 +99,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "apps.accounts.context_processors.portal_identity",
             ],
         },
     },
@@ -141,8 +142,12 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # ---- Auth routing ----
 LOGIN_URL = "accounts:login"
-LOGIN_REDIRECT_URL = "farms:list"
+LOGIN_REDIRECT_URL = "accounts:portal-home"
 LOGOUT_REDIRECT_URL = "accounts:login"
+
+# Public marketing contact. Keep inquiries out of the application database
+# until retention and consent requirements for a proper intake form are set.
+DEMO_REQUEST_EMAIL = env("DEMO_REQUEST_EMAIL", "hello@verdant.ph")
 
 # ---- Uploads ----
 MAX_UPLOAD_SIZE_MB = env_int("MAX_UPLOAD_SIZE_MB", 200)

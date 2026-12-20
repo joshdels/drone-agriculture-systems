@@ -93,6 +93,18 @@ read visibility as the server-rendered application; writes are restricted to
 Django staff in this first API release. Tree revision history is read-only and
 tree writes use the revision service so editor attribution cannot be skipped.
 
+### Portal routing
+
+The application uses one Django authentication surface for platform staff and
+company clients. After login, a central portal router sends Django staff to the
+operational overview and users with an active organization membership to the
+company client dashboard. Client dashboard queries continue to use
+`visible_farms`; the separate presentation does not create a second security
+boundary. Active membership roles may view their organization's farms and
+published results, while write actions remain restricted to Django staff in
+the current phase. Legacy explicitly assigned users continue to the scoped farm
+catalog until their company membership is migrated.
+
 Initial role intent:
 
 | Capability | Owner | Manager | Analyst | Field staff | Viewer |

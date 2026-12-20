@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Verdant — Farm imagery, organized for action{% endblock %}
+
+{% block body %}
+<div class="marketing-page">
+  <header class="marketing-header">
+    <a class="marketing-brand" href="{% url 'landing' %}" aria-label="Verdant home">
+      <span class="brand-mark" aria-hidden="true"><i data-lucide="leaf"></i></span>
+      <span>
+        <strong>Verdant</strong>
+        <small>Farm intelligence</small>
+      </span>
+    </a>
+    <nav class="marketing-nav" aria-label="Main navigation">
+      <a href="#how-it-works">How it works</a>
+      <a href="#built-for">Who it helps</a>
+      {% if request.user.is_authenticated %}
+      <a class="btn btn-outline" href="{% url 'accounts:portal-home' %}">Open portal</a>
+      {% else %}
+      <a class="btn btn-outline" href="{% url 'accounts:login' %}">Client login</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main>
+    <section class="marketing-hero">
+      <div class="marketing-hero-copy">
+        <p class="eyebrow">Built for Philippine agriculture</p>
+        <h1>Turn drone imagery into clear farm decisions.</h1>
+        <p class="marketing-lead">
+          Keep every survey, map, observation, and approved result in one secure
+          workspace—ready for managers, field teams, and clients.
+        </p>
+        <div class="marketing-actions">
+          <a class="btn btn-brand marketing-primary-cta"
+             href="mailto:{{ demo_request_email }}?subject=Verdant%20demo%20request">
+            Request a demo <i data-lucide="arrow-right" aria-hidden="true"></i>
+          </a>
+          <a class="marketing-text-link" href="#how-it-works">See how it works</a>
+        </div>
+        <ul class="marketing-proof" aria-label="Product benefits">
+          <li><i data-lucide="check" aria-hidden="true"></i> Provider-neutral imagery catalog</li>
+          <li><i data-lucide="check" aria-hidden="true"></i> Secure organization access</li>
+          <li><i data-lucide="check" aria-hidden="true"></i> Traceable results and field notes</li>
+        </ul>
+      </div>
+
+      <div class="marketing-preview" aria-label="Example farm workspace preview">
+        <div class="preview-toolbar">
+          <span><i data-lucide="sprout" aria-hidden="true"></i> San Isidro Farm</span>
+          <span class="preview-status">Survey ready</span>
+        </div>
+        <div class="preview-map">
+          <span class="field-shape field-shape-one"></span>
+          <span class="field-shape field-shape-two"></span>
+          <span class="field-shape field-shape-three"></span>
+          <div class="preview-map-label">
+            <span>Latest survey</span>
+            <strong>18.4 hectares</strong>
+            <small>RGB orthomosaic · reviewed</small>
+          </div>
+        </div>
+        <div class="preview-summary">
+          <div><span>Products</span><strong>6</strong></div>
+          <div><span>Observations</span><strong>12</strong></div>
+          <div><span>Open checks</span><strong>3</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="marketing-section" id="how-it-works">
+      <div class="marketing-section-heading">
+        <p class="eyebrow">One reliable record</p>
+        <h2>From uploaded imagery to field follow-up</h2>
+        <p>Verdant keeps the workflow connected without replacing your drone provider or agronomist.</p>
+      </div>
+      <ol class="marketing-steps">
+        <li>
+          <span class="step-icon"><i data-lucide="upload" aria-hidden="true"></i></span>
+          <span class="step-number">01</span>
+          <h3>Organize</h3>
+          <p>Store georeferenced products by farm and survey date with their source details intact.</p>
+        </li>
+        <li>
+          <span class="step-icon"><i data-lucide="map" aria-hidden="true"></i></span>
+          <span class="step-number">02</span>
+          <h3>Review</h3>
+          <p>Inspect maps and approved layers together, then identify areas that need attention.</p>
+        </li>
+        <li>
+          <span class="step-icon"><i data-lucide="clipboard-check" aria-hidden="true"></i></span>
+          <span class="step-number">03</span>
+          <h3>Act</h3>
+          <p>Share findings with staff, record field checks, and retain results for the next survey.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="marketing-audience" id="built-for">
+      <div>
+        <p class="eyebrow">Built around your team</p>
+        <h2>One view for the people responsible for the farm.</h2>
+      </div>
+      <div class="audience-list">
+        <p><i data-lucide="briefcase-business" aria-hidden="true"></i><span><strong>Farm managers</strong> compare surveys and coordinate follow-up.</span></p>
+        <p><i data-lucide="scan-search" aria-hidden="true"></i><span><strong>Analysts and agronomists</strong> review layers and issue traceable results.</span></p>
+        <p><i data-lucide="users" aria-hidden="true"></i><span><strong>Field teams and clients</strong> see the right information without changing source data.</span></p>
+      </div>
+    </section>
+
+    <section class="marketing-cta" aria-labelledby="demo-heading">
+      <div>
+        <p class="eyebrow">Start with a focused pilot</p>
+        <h2 id="demo-heading">Bring your existing farm imagery into one clear workflow.</h2>
+        <p>Tell us about your crop, location, and current drone products. We’ll show you what a practical pilot could look like.</p>
+      </div>
+      <a class="btn btn-brand" href="mailto:{{ demo_request_email }}?subject=Verdant%20pilot%20request">
+        Request a demo <i data-lucide="arrow-right" aria-hidden="true"></i>
+      </a>
+    </section>
+  </main>
+
+  <footer class="marketing-footer">
+    <span>Verdant · Farm intelligence for the Philippines</span>
+    <a href="{% url 'accounts:login' %}">Client login</a>
+  </footer>
+</div>
+{% endblock %}

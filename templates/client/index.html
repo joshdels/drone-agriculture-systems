@@ -1,0 +1,107 @@
+{% extends "app_shell.html" %}
+
+{% block title %}Client dashboard — Verdant{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">Company portal</p>
+    <h1>{% if data.organization %}{{ data.organization.name }}{% else %}Your farms{% endif %}</h1>
+    <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
+      Review your farms, surveys, imagery products, and analysis results in one place.
+    </p>
+  </div>
+  <a class="btn btn-brand" href="{% url 'farms:list' %}">
+    <i data-lucide="map"></i> View farm map
+  </a>
+</section>
+
+<section class="metric-grid" aria-label="Company portfolio totals">
+  <div class="card metric-card">
+    <p>Farms</p>
+    <strong class="metric-value">{{ data.metrics.farms }}</strong>
+    <span class="metric-detail text-slate-500">In your company portfolio</span>
+  </div>
+  <div class="card metric-card">
+    <p>Surveys</p>
+    <strong class="metric-value">{{ data.metrics.surveys }}</strong>
+    <span class="metric-detail text-slate-500">Field and capture records</span>
+  </div>
+  <div class="card metric-card">
+    <p>Products</p>
+    <strong class="metric-value">{{ data.metrics.products }}</strong>
+    <span class="metric-detail text-slate-500">Imagery and reports</span>
+  </div>
+  <div class="card metric-card">
+    <p>Completed analyses</p>
+    <strong class="metric-value">{{ data.metrics.completed_analyses }}</strong>
+    <span class="metric-detail text-brand">Ready to review</span>
+  </div>
+</section>
+
+<div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(320px,0.75fr)]">
+  <section class="card overflow-hidden" aria-labelledby="client-farms-title">
+    <div class="section-header">
+      <div>
+        <h2 id="client-farms-title">Your farms</h2>
+        <p>Open a farm to review its map, surveys, and products</p>
+      </div>
+    </div>
+    <div class="divide-y divide-slate-100">
+      {% for item in data.farms %}
+      <a class="farm-row" href="{{ item.farm.get_absolute_url }}" style="text-decoration:none;color:inherit;">
+        <div class="farm-thumb" aria-hidden="true"><i data-lucide="sprout"></i></div>
+        <div class="min-w-0 flex-1">
+          <h3 class="truncate">{{ item.farm.name }}</h3>
+          <p class="mt-1 text-xs text-slate-500">{{ item.farm.location|default:"Location not set" }}</p>
+          <div class="farm-meta">
+            <span>{{ item.survey_count }} survey{{ item.survey_count|pluralize }}</span>
+            <span>{{ item.product_count }} product{{ item.product_count|pluralize }}</span>
+            {% if item.latest_survey %}<span>Latest: {{ item.latest_survey.name }}</span>{% endif %}
+          </div>
+        </div>
+        <i data-lucide="chevron-right" aria-hidden="true"></i>
+      </a>
+      {% empty %}
+      <div class="empty-state">
+        <p class="title">No farms available</p>
+        <p class="detail">Ask your company administrator to confirm your membership and farm access.</p>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section id="recent-results" class="card overflow-hidden" aria-labelledby="recent-results-title">
+    <div class="section-header">
+      <div>
+        <h2 id="recent-results-title">Recent results</h2>
+        <p>Latest imagery products and analyses</p>
+      </div>
+    </div>
+    <div class="divide-y divide-slate-100">
+      {% for analysis in data.recent_analyses %}
+      <a class="block px-5 py-4 hover:bg-plant-50" href="{{ analysis.get_absolute_url }}">
+        <strong class="block truncate text-sm text-slate-900">{{ analysis.name }}</strong>
+        <span class="mt-1 block text-xs text-slate-500">
+          {{ analysis.product.operation.farm.name }} · {{ analysis.get_status_display }}
+        </span>
+      </a>
+      {% empty %}
+        {% for product in data.recent_products %}
+        <a class="block px-5 py-4 hover:bg-plant-50" href="{{ product.get_absolute_url }}">
+          <strong class="block truncate text-sm text-slate-900">{{ product.name }}</strong>
+          <span class="mt-1 block text-xs text-slate-500">
+            {{ product.operation.farm.name }} · {{ product.get_product_type_display }}
+          </span>
+        </a>
+        {% empty %}
+        <div class="empty-state">
+          <p class="title">No results published yet</p>
+          <p class="detail">New imagery and analysis results will appear here when available.</p>
+        </div>
+        {% endfor %}
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

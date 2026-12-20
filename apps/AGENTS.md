@@ -61,9 +61,11 @@ User (is_staff = admin)
 - An **admin** is a Django staff user (`is_staff=True`): sees every farm and
   everything beneath it, and is the only role that may create, edit or delete
   farms, operations and flights.
-- Active organization owners/managers see their company's farms. Regular users
-  may also be assigned through the auditable `FarmAssignment` relation and see
-  only assigned farms (plus the flights covering those farms), read-only.
+- Active organization members see their company's farms and published results
+  read-only in the client portal. Regular users may also be assigned through
+  the auditable `FarmAssignment` relation and see only assigned farms (plus the
+  flights covering those farms), read-only. Django staff remains the only
+  write-capable role in the current phase.
 - Visibility lives in `apps/core/access.py` (`is_admin`, `admin_required`,
   `visible_farms`, `visible_flights`); views stay thin and deny by default.
 - `Farm.organization` remains nullable only for migration compatibility. New

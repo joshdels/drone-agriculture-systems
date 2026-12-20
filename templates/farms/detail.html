@@ -25,7 +25,7 @@
   {% endif %}
 </div>
 
-<div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+<div class="mt-6 grid gap-6 pb-8 lg:grid-cols-[minmax(0,1fr)_320px]">
   <div class="space-y-6">
   <section class="card overflow-hidden" aria-labelledby="farm-map-title">
     <div class="section-header">
@@ -39,7 +39,7 @@
       </div>
     </div>
     <div class="relative">
-      <div id="farm-detail-map" class="h-[460px] w-full" role="application"
+      <div id="farm-detail-map" class="h-[460px] w-full lg:h-[620px]" role="application"
            aria-label="Interactive map of {{ farm.name }} boundary and trees"></div>
       <div id="farm-detail-map-status" class="farm-map-status" role="status">
         <i data-lucide="loader-circle" class="animate-spin"></i>

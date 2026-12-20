@@ -91,6 +91,9 @@ this account when it does not exist:
 ```text
 Username: admin
 Password: admin12345!
+
+Username: demo_manager
+Password: demo12345!
 ```
 
 Run `make dev-user` to create the account or reset its password. The values come

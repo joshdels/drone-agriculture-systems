@@ -28,8 +28,8 @@
   {% endif %}
 </div>
 
-<div class="mt-6 grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
-  <div class="space-y-6">
+<div class="mt-6 grid gap-6 pb-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+  <div class="space-y-6 lg:order-2">
     <div class="card p-5">
       <h2 class="text-sm font-bold text-slate-900">Flight details</h2>
       <dl class="detail-list mt-4">
@@ -59,7 +59,7 @@
     </div>
   </div>
 
-  <section class="card flight-detail-map-card overflow-hidden" aria-labelledby="flight-detail-map-title">
+  <section class="card flight-detail-map-card overflow-hidden lg:order-1 lg:min-h-[698px]" aria-labelledby="flight-detail-map-title">
     <div class="section-header">
       <div>
         <h2 id="flight-detail-map-title">Flight map</h2>

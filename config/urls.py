@@ -3,7 +3,8 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
-from django.views.generic import RedirectView
+
+from apps.core.views import landing_page
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -15,7 +16,7 @@ urlpatterns = [
     path("products/", include("apps.products.urls")),
     path("analysis/", include("apps.analysis.urls")),
     path("api/", include("apps.api.urls")),
-    path("", RedirectView.as_view(pattern_name="overview:index", permanent=False)),
+    path("", landing_page, name="landing"),
 ]
 
 # Serve media locally during development only. In production a protected

@@ -13,16 +13,17 @@
     </div>
 
     <nav class="mt-8 space-y-1" aria-label="Primary navigation">
-      <a class="nav-item {% if nav_active == 'overview' %}nav-item-active{% endif %}"
-         href="{% url 'overview:index' %}"
-         {% if nav_active == 'overview' %}aria-current="page"{% endif %}>
-        <i data-lucide="grid-2x2"></i><span>Overview</span>
+      <a class="nav-item {% if nav_active == 'overview' or nav_active == 'client-overview' %}nav-item-active{% endif %}"
+         href="{% if portal_identity.is_client %}{% url 'overview:client' %}{% else %}{% url 'overview:index' %}{% endif %}"
+         {% if nav_active == 'overview' or nav_active == 'client-overview' %}aria-current="page"{% endif %}>
+        <i data-lucide="grid-2x2"></i><span>{% if portal_identity.is_client %}Dashboard{% else %}Overview{% endif %}</span>
       </a>
       <a class="nav-item {% if nav_active == 'farms' %}nav-item-active{% endif %}"
          href="{% url 'farms:list' %}"
          {% if nav_active == 'farms' %}aria-current="page"{% endif %}>
         <i data-lucide="sprout"></i><span>Farms</span>
       </a>
+      {% if not portal_identity.is_client %}
       <a class="nav-item {% if nav_active == 'flights' %}nav-item-active{% endif %}"
          href="{% url 'flights:list' %}"
          {% if nav_active == 'flights' %}aria-current="page"{% endif %}>
@@ -37,6 +38,11 @@
       <span class="nav-item" aria-disabled="true" title="Coming soon">
         <i data-lucide="users"></i><span>Team</span>
       </span>
+      {% else %}
+      <a class="nav-item" href="{% url 'overview:client' %}#recent-results">
+        <i data-lucide="chart-no-axes-combined"></i><span>Results</span>
+      </a>
+      {% endif %}
     </nav>
 
     <div class="mt-auto space-y-1">
@@ -53,7 +59,7 @@
           <span class="min-w-0 flex-1 text-left">
             <span class="block truncate text-sm font-semibold">{{ request.user.get_username }}</span>
             <span class="block truncate text-xs text-blue-200">
-              {% if request.user.is_staff %}Administrator{% else %}Farm manager{% endif %}
+              {% if request.user.is_staff %}Administrator{% elif portal_identity.membership %}{{ portal_identity.membership.get_role_display }}{% else %}Farm user{% endif %}
             </span>
           </span>
           <i data-lucide="chevron-down" class="text-blue-200"></i>
@@ -80,11 +86,11 @@
         <button class="icon-button lg:hidden" type="button" aria-label="Open navigation">
           <i data-lucide="menu"></i>
         </button>
-        <a class="org-switcher" href="{% url 'farms:list' %}">
-          <span class="org-badge">TA</span>
+        <a class="org-switcher" href="{% if portal_identity.is_client %}{% url 'overview:client' %}{% else %}{% url 'farms:list' %}{% endif %}">
+          <span class="org-badge">{% if portal_identity.organization %}{{ portal_identity.organization.name|slice:":2"|upper }}{% else %}TA{% endif %}</span>
           <span class="hidden min-w-0 sm:block">
-            <span class="block truncate text-sm font-semibold">TopMap Agriculture</span>
-            <span class="block text-left text-xs text-slate-500">Central Luzon</span>
+            <span class="block truncate text-sm font-semibold">{% if portal_identity.organization %}{{ portal_identity.organization.name }}{% else %}TopMap Agriculture{% endif %}</span>
+            <span class="block text-left text-xs text-slate-500">{% if portal_identity.is_client %}Client portal{% else %}Central Luzon{% endif %}</span>
           </span>
         </a>
       </div>
