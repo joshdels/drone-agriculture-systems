@@ -39,30 +39,23 @@ class Command(BaseCommand):
     ]
 
     def handle(self, *args, **options):
-        if options.get("skip_if_exists"):
-            existing = Organization.objects.filter(
-                name="Verdant Demo Growers", farms__isnull=False
-            ).exists()
-            if existing:
-                self.stdout.write(
-                    "Demo data already present; skipping seed."
-                )
-                return
-
-        admin, created = get_user_model().objects.get_or_create(
+        # Always ensure the demo accounts exist with known passwords, even
+        # when the farm/product/tree seed is skipped below. This way a deploy
+        # can always sign in as demo_admin / demo_manager.
+        admin, _ = get_user_model().objects.get_or_create(
             username="demo_admin",
             defaults={"is_staff": True, "is_superuser": True},
         )
-        if created:
-            admin.set_password("demo12345!")
-            admin.save(update_fields=["password"])
+        admin.is_staff = True
+        admin.is_superuser = True
+        admin.set_password("demo12345!")
+        admin.save()
 
-        manager, manager_created = get_user_model().objects.get_or_create(
+        manager, _ = get_user_model().objects.get_or_create(
             username="demo_manager"
         )
-        if manager_created:
-            manager.set_password("demo12345!")
-            manager.save(update_fields=["password"])
+        manager.set_password("demo12345!")
+        manager.save()
 
         organization, _ = Organization.objects.get_or_create(
             name="Verdant Demo Growers", defaults={"created_by": admin}
@@ -86,6 +79,15 @@ class Command(BaseCommand):
                 "joined_at": timezone.now(),
             },
         )
+
+        if options.get("skip_if_exists") and organization.farms.exists():
+            self.stdout.write(
+                "Demo farms already present; accounts ensured, "
+                "skipping farm/product/tree seed."
+            )
+            self.stdout.write("Login: demo_admin / demo12345!")
+            self.stdout.write("Manager: demo_manager / demo12345!")
+            return
 
         kinds = self._product_kinds()
         for index, (name, location, crop, center) in enumerate(self.FARMS, 1):
