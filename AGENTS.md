@@ -47,6 +47,12 @@ Keep this split intact: when a rule is area-specific, add it to the nested file,
 not here. The root stays a short map plus the cross-cutting product, technology,
 and phase direction below.
 
+`DESIGN.md` (repo root) holds the **public-facing** visual identity — brand
+palette (Forest/Lime/Cream/Ink), typography, imagery rules, and component
+standards for marketing and authentication pages. Read it before building or
+restyling any public page. It complements `templates/AGENTS.md`, which governs
+the product UI; the two surfaces keep separate palettes on purpose.
+
 ## 2. Product purpose and boundaries
 
 Build a Philippine agricultural imagery catalog for farm managers and their

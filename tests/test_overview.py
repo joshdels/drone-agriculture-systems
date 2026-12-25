@@ -20,7 +20,7 @@ def test_overview_requires_login(client):
 def test_root_renders_public_landing_page(client):
     resp = client.get("/")
     assert resp.status_code == 200
-    assert b"Turn drone imagery into clear farm decisions" in resp.content
+    assert b"Know your farm" in resp.content
     assert b"Request a demo" in resp.content
     assert b'href="/accounts/login/"' in resp.content
 

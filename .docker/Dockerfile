@@ -29,6 +29,9 @@ RUN uv sync --frozen --no-install-project --inexact
 
 COPY . .
 
+# Render injects $PORT at runtime; 8000 is the plain-`docker run` default.
 EXPOSE 8000
 
-CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+# Production default: migrate, collectstatic, then gunicorn. The dev compose
+# overrides this command with `runserver`.
+CMD ["/app/.docker/start.sh"]

@@ -12,10 +12,12 @@ env/
 db.sqlite3
 local_settings.py
 
-# Env / secrets
+# Env / secrets (never commit real credentials, incl. .env.prod / Neon URLs)
 .env
 .env.*
 !.env.example
+*.pem
+*.key
 
 # Media & processing artifacts (raw drone data must never be committed)
 media/
@@ -36,6 +38,10 @@ static/frontend/
 .pytest_cache/
 .coverage
 htmlcov/
+
+# Tooling caches
+.mypy_cache/
+.ruff_cache/
 
 # Agent tooling caches and generated knowledge graphs
 graphify-out/

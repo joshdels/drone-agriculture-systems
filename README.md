@@ -58,6 +58,25 @@ Celery/Redis, S3-compatible storage, Cloud-Optimized GeoTIFF generation,
 MapLibre, and raster tile delivery are phase-gated additions, not dependencies
 to add before their workflows are implemented.
 
+## Screenshots
+
+The public landing page and the product UI are two separate surfaces (see
+`DESIGN.md`): an editorial Forest/Lime marketing site, and a dense, map-first
+emerald dashboard.
+
+![Verdant landing page — aerial plantation hero](static/img/hero-plantation.jpg)
+
+| Overview | Farms |
+|----------|-------|
+| ![Overview dashboard: coverage, capture activity, and weather](static/img/shot-overview.jpg) | ![Farms list and portfolio map across the Philippines](static/img/shot-farms.jpg) |
+
+| Flights | Client portal |
+|---------|---------------|
+| ![Flights map showing drone capture paths over a farm](static/img/shot-flights.jpg) | ![Client portal: a grower's farms, surveys, and results](static/img/shot-portal.jpg) |
+
+Screenshots are real app views; imagery provenance is logged in
+`static/img/CREDITS.md`.
+
 ## Planned first release
 
 - Organizations and staff roles: owner, manager, analyst, field staff, viewer
@@ -110,4 +129,5 @@ them for any shared environment. The command refuses to run when `DEBUG=false`.
 - [Future expansion](docs/future-expansion.md)
 - [Product ingestion pipeline](docs/processing-pipeline.md)
 - [Installation](docs/installation.md)
+- [SEO, social, and answer-engine metadata](docs/seo.md)
 - [Agent tooling and efficient routing](docs/agent-tooling.md)

@@ -1,129 +1,548 @@
 {% extends "base.html" %}
+{% load static %}
 
-{% block title %}Verdant — Farm imagery, organized for action{% endblock %}
+{% block title %}Verdant · Know your farm from above | Drone farm imagery for Philippine plantations{% endblock %}
+
+{% block meta_description %}Verdant turns the drone maps you already have into clear, agronomist-reviewed farm imagery. Upload orthomosaics, file them by farm and survey, compare crop-health (NDVI) and water-stress maps over time, and count trees — built for Philippine plantations.{% endblock %}
+
+{% block og_title %}Verdant · Know your farm from above{% endblock %}
+{% block og_description %}Capture your fields from above and let farm experts turn the results into clear, practical advice. Drone farm imagery catalog for Philippine plantations.{% endblock %}
+{% block og_image_alt %}Aerial view of a Philippine coconut and oil-palm plantation{% endblock %}
+{% block twitter_title %}Verdant · Know your farm from above{% endblock %}
+{% block twitter_description %}Drone farm imagery, made simple for Philippine plantations. Upload maps, compare surveys over time, keep every result in one place.{% endblock %}
+
+{% block head_extra %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "{{ SITE_URL }}/#organization",
+      "name": "Verdant",
+      "url": "{{ SITE_URL }}/",
+      "logo": "{{ SITE_URL }}{% static 'img/icon-512.png' %}",
+      "image": "{{ SITE_URL }}{% static 'img/hero-plantation.jpg' %}",
+      "description": "Verdant is a Philippine agricultural imagery catalog. It files drone orthomosaics by farm and survey, compares crop-health and water-stress maps over time, and keeps every result in one secure, agronomist-reviewed place.",
+      "email": "{{ demo_request_email }}",
+      "areaServed": { "@type": "Country", "name": "Philippines" },
+      "address": { "@type": "PostalAddress", "addressCountry": "PH" }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "{{ SITE_URL }}/#website",
+      "url": "{{ SITE_URL }}/",
+      "name": "Verdant",
+      "publisher": { "@id": "{{ SITE_URL }}/#organization" },
+      "inLanguage": "en-PH"
+    },
+    {
+      "@type": "Service",
+      "name": "Drone farm imagery catalog",
+      "serviceType": "Agricultural imagery and crop analysis",
+      "provider": { "@id": "{{ SITE_URL }}/#organization" },
+      "areaServed": { "@type": "Country", "name": "Philippines" },
+      "audience": { "@type": "Audience", "audienceType": "Plantation managers and farm teams" },
+      "description": "Upload drone orthomosaics, organize them by farm and survey, and receive crop-health (NDVI), drought and water-stress maps, and tree counts — each reviewed by agronomists before it reaches your team.",
+      "hasOfferCatalog": {
+        "@type": "OfferCatalog",
+        "name": "Verdant imagery products",
+        "itemListElement": [
+          { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Crop health (NDVI) maps" } },
+          { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Drought and water-stress maps" } },
+          { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Tree counts" } },
+          { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Agronomist review" } }
+        ]
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does Verdant fly the drone?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Your own pilot or provider flies the survey. Verdant takes the finished drone maps, files them under the right farm and survey, and keeps your original file exactly as it was."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What can I upload to Verdant?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Georeferenced drone products such as orthomosaics. Verdant stores each upload immutably, records who captured it and when, and organizes it by farm and survey date."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What results does Verdant produce?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Crop-health (NDVI) maps, drought and water-stress maps, and tree counts. Every result is reviewed by agronomists before it reaches your team, and analysis is treated as decision support that still needs field verification."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Who is Verdant for?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Farm managers and their staff running plantations in the Philippines — coconut, oil palm, banana, and similar crops across hundreds of hectares."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I compare one survey against another over time?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Verdant keeps each survey as a dated record so you can place maps side by side and watch each block change from one flight to the next."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+{% endblock %}
 
 {% block body %}
-<div class="marketing-page">
-  <header class="marketing-header">
-    <a class="marketing-brand" href="{% url 'landing' %}" aria-label="Verdant home">
-      <span class="brand-mark" aria-hidden="true"><i data-lucide="leaf"></i></span>
-      <span>
-        <strong>Verdant</strong>
-        <small>Farm intelligence</small>
-      </span>
-    </a>
-    <nav class="marketing-nav" aria-label="Main navigation">
+<div class="verdant-site">
+
+  <header class="v-header" data-site-header>
+    <div class="v-shell v-header-inner">
+      <a class="v-wordmark" href="{% url 'landing' %}" aria-label="Verdant home">
+        <span class="v-wordmark-mark" aria-hidden="true"><i data-lucide="leaf"></i></span>
+        verdant<span class="v-wordmark-dot">.</span>
+      </a>
+
+      <nav class="v-nav" aria-label="Primary">
+        <a href="#solutions">Solutions</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#about">About</a>
+      </nav>
+
+      <div class="v-header-actions">
+        {% if request.user.is_authenticated %}
+        <a class="v-link-quiet" href="{% url 'accounts:portal-home' %}">Open portal</a>
+        {% else %}
+        <a class="v-link-quiet" href="{% url 'accounts:login' %}">Client login</a>
+        {% endif %}
+        <a class="v-btn v-btn-lime" href="mailto:{{ demo_request_email }}?subject=Verdant%20demo%20request">
+          Request a demo
+        </a>
+      </div>
+
+      <button class="v-menu-toggle" type="button" aria-label="Open menu" data-menu-toggle aria-expanded="false">
+        <i data-lucide="menu" aria-hidden="true"></i>
+      </button>
+    </div>
+    <nav class="v-mobile-nav" aria-label="Mobile" data-mobile-nav hidden>
+      <a href="#solutions">Solutions</a>
       <a href="#how-it-works">How it works</a>
-      <a href="#built-for">Who it helps</a>
+      <a href="#about">About</a>
       {% if request.user.is_authenticated %}
-      <a class="btn btn-outline" href="{% url 'accounts:portal-home' %}">Open portal</a>
+      <a href="{% url 'accounts:portal-home' %}">Open portal</a>
       {% else %}
-      <a class="btn btn-outline" href="{% url 'accounts:login' %}">Client login</a>
+      <a href="{% url 'accounts:login' %}">Client login</a>
       {% endif %}
+      <a class="v-btn v-btn-lime" href="mailto:{{ demo_request_email }}?subject=Verdant%20demo%20request">Request a demo</a>
     </nav>
   </header>
 
   <main>
-    <section class="marketing-hero">
-      <div class="marketing-hero-copy">
-        <p class="eyebrow">Built for Philippine agriculture</p>
-        <h1>Turn drone imagery into clear farm decisions.</h1>
-        <p class="marketing-lead">
-          Keep every survey, map, observation, and approved result in one secure
-          workspace—ready for managers, field teams, and clients.
+
+    <!-- HERO -->
+    <section class="v-hero">
+      <div class="v-shell">
+        <h1 class="v-hero-title">Know your farm<br>from above.</h1>
+        <p class="v-hero-lead">
+          Capture your fields from above and let farm experts turn the
+          results into clear, practical advice for a healthier, more
+          productive plantation.
         </p>
-        <div class="marketing-actions">
-          <a class="btn btn-brand marketing-primary-cta"
-             href="mailto:{{ demo_request_email }}?subject=Verdant%20demo%20request">
-            Request a demo <i data-lucide="arrow-right" aria-hidden="true"></i>
+        <div class="v-hero-actions">
+          <a class="v-btn v-btn-lime v-btn-lg" href="mailto:{{ demo_request_email }}?subject=Verdant%20demo%20request">
+            Request a demo
           </a>
-          <a class="marketing-text-link" href="#how-it-works">See how it works</a>
+          <a class="v-btn v-btn-ghost v-btn-lg" href="#solutions">
+            Explore the platform <i data-lucide="arrow-down" aria-hidden="true"></i>
+          </a>
         </div>
-        <ul class="marketing-proof" aria-label="Product benefits">
-          <li><i data-lucide="check" aria-hidden="true"></i> Provider-neutral imagery catalog</li>
-          <li><i data-lucide="check" aria-hidden="true"></i> Secure organization access</li>
-          <li><i data-lucide="check" aria-hidden="true"></i> Traceable results and field notes</li>
-        </ul>
+      </div>
+      <figure class="v-hero-figure" data-reveal>
+        <img src="{% static 'img/hero-plantation.jpg' %}" width="1920" height="1080"
+             alt="Aerial view of a coconut and oil palm plantation with an access road cutting through the canopy"
+             fetchpriority="high">
+      </figure>
+    </section>
+
+    <!-- CHALLENGE -->
+    <section class="v-challenge" id="about">
+      <div class="v-shell v-split" data-reveal>
+        <div class="v-split-text">
+          <h2 class="v-h2">A plantation is hard to read one tree at a time.</h2>
+          <p class="v-body">
+            With thousands of plants across hundreds of hectares, walking the
+            rows can't tell you where problems are spreading, which blocks are
+            falling behind, or how far a problem has grown. Not with the crew
+            and hours you actually have.
+          </p>
+          <ul class="v-ticks">
+            <li><i data-lucide="users" aria-hidden="true"></i> Manual labor can't scale to thousands of plants</li>
+            <li><i data-lucide="search-x" aria-hidden="true"></i> Hard to pinpoint where problems are, and how much has changed</li>
+            <li><i data-lucide="hourglass" aria-hidden="true"></i> Limited crew and time leave most of the farm unseen</li>
+          </ul>
+        </div>
+        <figure class="v-split-figure">
+          <img src="{% static 'img/banana-plantation.jpg' %}" width="1300" height="867" loading="lazy"
+               alt="Rows of a banana plantation on a hillside, seen across the field from above">
+        </figure>
+      </div>
+    </section>
+
+    <!-- SOLUTIONS -->
+    <section class="v-solutions" id="solutions">
+      <div class="v-shell">
+        <div class="v-section-head" data-reveal>
+          <h2 class="v-h2">One record for every hectare, survey after survey.</h2>
+        </div>
       </div>
 
-      <div class="marketing-preview" aria-label="Example farm workspace preview">
-        <div class="preview-toolbar">
-          <span><i data-lucide="sprout" aria-hidden="true"></i> San Isidro Farm</span>
-          <span class="preview-status">Survey ready</span>
-        </div>
-        <div class="preview-map">
-          <span class="field-shape field-shape-one"></span>
-          <span class="field-shape field-shape-two"></span>
-          <span class="field-shape field-shape-three"></span>
-          <div class="preview-map-label">
-            <span>Latest survey</span>
-            <strong>18.4 hectares</strong>
-            <small>RGB orthomosaic · reviewed</small>
+      <div class="v-rows">
+        <article class="v-row v-shell" data-reveal>
+          <figure class="v-row-figure">
+            <img src="{% static 'img/drone-survey.jpg' %}" width="1500" height="1000" loading="lazy"
+                 alt="Mapping drone flying above the treetops against a bright blue sky">
+          </figure>
+          <div class="v-row-text">
+            <h3 class="v-h3">Drone maps</h3>
+            <p class="v-body">
+              Upload the drone maps you already have. Verdant files each one
+              under the right farm and survey, and keeps your original image
+              exactly as it was.
+            </p>
+          </div>
+        </article>
+
+        <article class="v-row v-row-reverse v-shell" data-reveal>
+          <figure class="v-row-figure">
+            <img src="{% static 'img/tree-canopy-aerial.jpg' %}" width="1300" height="866" loading="lazy"
+                 alt="Top-down aerial view of individual coconut trees and farm buildings">
+          </figure>
+          <div class="v-row-text">
+            <h3 class="v-h3">Tree counts</h3>
+            <p class="v-body">
+              Keep a simple record of your trees and blocks. Counts, status,
+              and field notes in one place, so your team works from the same
+              numbers.
+            </p>
+          </div>
+        </article>
+
+        <article class="v-row v-shell" data-reveal>
+          <figure class="v-row-figure">
+            <div class="v-compare" data-compare>
+              <img class="v-compare-img" src="{% static 'img/change-stress.jpg' %}" width="1000" height="500" loading="lazy"
+                   alt="Water stress layer showing dry blocks in red">
+              <div class="v-compare-top" data-compare-top>
+                <img class="v-compare-img" src="{% static 'img/change-health.jpg' %}" width="1000" height="500" loading="lazy"
+                     alt="Crop health layer showing healthy blocks in green">
+              </div>
+              <span class="v-compare-label v-compare-label-l">Healthy</span>
+              <span class="v-compare-label v-compare-label-r">Stressed</span>
+              <span class="v-compare-divider" data-compare-divider aria-hidden="true">
+                <span class="v-compare-knob"><i data-lucide="chevrons-left-right"></i></span>
+              </span>
+              <input class="v-compare-range" type="range" min="0" max="100" value="50"
+                     aria-label="Drag to compare the healthy and stressed layers" data-compare-range>
+            </div>
+          </figure>
+          <div class="v-row-text">
+            <h3 class="v-h3">Changes over time</h3>
+            <p class="v-body">
+              Compare one survey against the next and watch each block change.
+              Drag the slider to see healthy growth on one side and water stress
+              on the other. A person always checks the layers first.
+            </p>
+          </div>
+        </article>
+
+        <div class="v-platform v-shell" data-reveal>
+          <div class="v-platform-text">
+            <h3 class="v-h3">Everything in one place</h3>
+            <p class="v-body">
+              Your farms, surveys, and maps sit behind one secure login. Managers,
+              field teams, and clients each see the right view, and no one changes
+              your original files.
+            </p>
+          </div>
+          <div class="v-laptop-wide" data-shots>
+            <div class="v-laptop-wide-screen">
+              <div class="v-shots-stack">
+                <img class="v-shot is-active" src="{% static 'img/shot-overview.jpg' %}" width="1760" height="990"
+                     loading="lazy" alt="Verdant overview dashboard: coverage, capture activity, and weather at a glance">
+                <img class="v-shot" src="{% static 'img/shot-farms.jpg' %}" width="1760" height="990"
+                     loading="lazy" alt="Farms list and portfolio map across the Philippines">
+                <img class="v-shot" src="{% static 'img/shot-flights.jpg' %}" width="1760" height="990"
+                     loading="lazy" alt="Flights map showing drone capture paths over a farm">
+                <img class="v-shot" src="{% static 'img/shot-boundaries.jpg' %}" width="1760" height="990"
+                     loading="lazy" alt="Farm boundaries drawn on a regional map">
+                <img class="v-shot" src="{% static 'img/shot-farm.jpg' %}" width="1760" height="990"
+                     loading="lazy" alt="Single farm detail with tree inventory, operations, and flights">
+                <img class="v-shot" src="{% static 'img/shot-portal.jpg' %}" width="1760" height="990"
+                     loading="lazy" alt="Client portal showing a grower's farms, surveys, and results">
+              </div>
+            </div>
+            <div class="v-laptop-wide-base" aria-hidden="true"></div>
+            <div class="v-shots-tabs" role="tablist" aria-label="Choose a view to preview">
+              <button class="v-shot-tab is-active" type="button" data-shot-tab role="tab" aria-selected="true">Overview</button>
+              <button class="v-shot-tab" type="button" data-shot-tab role="tab" aria-selected="false">Farms</button>
+              <button class="v-shot-tab" type="button" data-shot-tab role="tab" aria-selected="false">Flights</button>
+              <button class="v-shot-tab" type="button" data-shot-tab role="tab" aria-selected="false">Boundaries</button>
+              <button class="v-shot-tab" type="button" data-shot-tab role="tab" aria-selected="false">Farm detail</button>
+              <button class="v-shot-tab" type="button" data-shot-tab role="tab" aria-selected="false">Client portal</button>
+            </div>
           </div>
         </div>
-        <div class="preview-summary">
-          <div><span>Products</span><strong>6</strong></div>
-          <div><span>Observations</span><strong>12</strong></div>
-          <div><span>Open checks</span><strong>3</strong></div>
+      </div>
+    </section>
+
+    <!-- PRODUCT EXPERIENCE -->
+    <section class="v-product">
+      <div class="v-shell">
+        <div class="v-product-head" data-reveal>
+          <h2 class="v-h2 v-h2-light">The results you actually get.</h2>
+          <p class="v-body v-body-light">
+            We turn your drone imagery into clear products, then a farm expert
+            reviews them before they reach your team.
+          </p>
         </div>
+
+        <div class="v-package" data-reveal>
+          <article class="v-pack">
+            <div class="v-pack-media">
+              <img src="{% static 'img/ndvi-example.jpg' %}" width="1200" height="500" loading="lazy"
+                   alt="NDVI crop-health map, healthy fields shown in green">
+            </div>
+            <div class="v-pack-body">
+              <span class="v-pack-icon"><i data-lucide="activity" aria-hidden="true"></i></span>
+              <h3>Crop health (NDVI)</h3>
+              <p>See which blocks are thriving and which are falling behind, early.</p>
+            </div>
+          </article>
+
+          <article class="v-pack">
+            <div class="v-pack-media">
+              <img src="{% static 'img/drought-example.jpg' %}" width="900" height="464" loading="lazy"
+                   alt="Example water-stress map, dry blocks shown in red">
+            </div>
+            <div class="v-pack-body">
+              <span class="v-pack-icon"><i data-lucide="droplet-off" aria-hidden="true"></i></span>
+              <h3>Drought &amp; water stress</h3>
+              <p>Find the dry and struggling blocks before the damage spreads.</p>
+            </div>
+          </article>
+
+          <article class="v-pack">
+            <div class="v-pack-media">
+              <!-- Image credit (hidden from the page): tree-detection visual © Esri / ArcGIS pretrained-models documentation. Proprietary placeholder; replace with a Verdant-generated detection output before public launch. -->
+              <img src="{% static 'img/tree-count-yolo.jpg' %}" width="1200" height="612" loading="lazy"
+                   alt="Top-down plantation with each tree automatically detected and counted">
+            </div>
+            <div class="v-pack-body">
+              <span class="v-pack-icon"><i data-lucide="trees" aria-hidden="true"></i></span>
+              <h3>Tree counts</h3>
+              <p>Know how many trees you have, and where the gaps are.</p>
+            </div>
+          </article>
+
+          <article class="v-pack">
+            <div class="v-pack-media">
+              <img src="{% static 'img/expert-review.jpg' %}" width="1300" height="642" loading="lazy"
+                   alt="Filipino agronomists measuring a young seedling in the field">
+            </div>
+            <div class="v-pack-body">
+              <span class="v-pack-icon"><i data-lucide="graduation-cap" aria-hidden="true"></i></span>
+              <h3>Expert review</h3>
+              <p>Every result is checked by agronomists and grounded in research.</p>
+            </div>
+          </article>
+        </div>
+
       </div>
     </section>
 
-    <section class="marketing-section" id="how-it-works">
-      <div class="marketing-section-heading">
-        <p class="eyebrow">One reliable record</p>
-        <h2>From uploaded imagery to field follow-up</h2>
-        <p>Verdant keeps the workflow connected without replacing your drone provider or agronomist.</p>
-      </div>
-      <ol class="marketing-steps">
-        <li>
-          <span class="step-icon"><i data-lucide="upload" aria-hidden="true"></i></span>
-          <span class="step-number">01</span>
-          <h3>Organize</h3>
-          <p>Store georeferenced products by farm and survey date with their source details intact.</p>
-        </li>
-        <li>
-          <span class="step-icon"><i data-lucide="map" aria-hidden="true"></i></span>
-          <span class="step-number">02</span>
-          <h3>Review</h3>
-          <p>Inspect maps and approved layers together, then identify areas that need attention.</p>
-        </li>
-        <li>
-          <span class="step-icon"><i data-lucide="clipboard-check" aria-hidden="true"></i></span>
-          <span class="step-number">03</span>
-          <h3>Act</h3>
-          <p>Share findings with staff, record field checks, and retain results for the next survey.</p>
-        </li>
-      </ol>
-    </section>
-
-    <section class="marketing-audience" id="built-for">
-      <div>
-        <p class="eyebrow">Built around your team</p>
-        <h2>One view for the people responsible for the farm.</h2>
-      </div>
-      <div class="audience-list">
-        <p><i data-lucide="briefcase-business" aria-hidden="true"></i><span><strong>Farm managers</strong> compare surveys and coordinate follow-up.</span></p>
-        <p><i data-lucide="scan-search" aria-hidden="true"></i><span><strong>Analysts and agronomists</strong> review layers and issue traceable results.</span></p>
-        <p><i data-lucide="users" aria-hidden="true"></i><span><strong>Field teams and clients</strong> see the right information without changing source data.</span></p>
+    <!-- HOW IT WORKS -->
+    <section class="v-how" id="how-it-works">
+      <div class="v-shell">
+        <div class="v-section-head" data-reveal>
+          <h2 class="v-h2">From drone flight to field decision.</h2>
+        </div>
+        <ol class="v-steps" data-reveal>
+          <li>
+            <span class="v-step-no">01</span>
+            <h3 class="v-h4">Fly</h3>
+            <p class="v-body">Your pilot or provider flies the survey. Verdant does not fly the drone. It takes the finished maps.</p>
+          </li>
+          <li>
+            <span class="v-step-no">02</span>
+            <h3 class="v-h4">Upload</h3>
+            <p class="v-body">Add each map under its farm and survey date. Verdant keeps your original file exactly as it was.</p>
+          </li>
+          <li>
+            <span class="v-step-no">03</span>
+            <h3 class="v-h4">Review</h3>
+            <p class="v-body">Look at the maps and layers together, mark the blocks that need attention, and write down what you find.</p>
+          </li>
+          <li>
+            <span class="v-step-no">04</span>
+            <h3 class="v-h4">Act</h3>
+            <p class="v-body">Share the right view with your team and clients, send people to check the field, and keep the result for next time.</p>
+          </li>
+        </ol>
       </div>
     </section>
 
-    <section class="marketing-cta" aria-labelledby="demo-heading">
-      <div>
-        <p class="eyebrow">Start with a focused pilot</p>
-        <h2 id="demo-heading">Bring your existing farm imagery into one clear workflow.</h2>
-        <p>Tell us about your crop, location, and current drone products. We’ll show you what a practical pilot could look like.</p>
+    <!-- FINAL CTA -->
+    <section class="v-cta" aria-labelledby="v-cta-heading">
+      <img class="v-cta-bg" src="{% static 'img/canopy-texture.jpg' %}" width="1400" height="933" loading="lazy" alt="">
+      <div class="v-shell v-cta-inner" data-reveal>
+        <h2 class="v-h2 v-h2-light" id="v-cta-heading">Bring your plantation into focus.</h2>
+        <p class="v-body v-body-light">
+          Tell us about your crop, your location, and the drone maps you
+          already have. We'll show you how a pilot could work.
+        </p>
+        <a class="v-btn v-btn-lime v-btn-lg" href="mailto:{{ demo_request_email }}?subject=Verdant%20pilot%20request">
+          Request a demo
+        </a>
       </div>
-      <a class="btn btn-brand" href="mailto:{{ demo_request_email }}?subject=Verdant%20pilot%20request">
-        Request a demo <i data-lucide="arrow-right" aria-hidden="true"></i>
-      </a>
     </section>
   </main>
 
-  <footer class="marketing-footer">
-    <span>Verdant · Farm intelligence for the Philippines</span>
-    <a href="{% url 'accounts:login' %}">Client login</a>
+  <footer class="v-footer">
+    <div class="v-shell v-footer-inner">
+      <div class="v-footer-brand">
+        <span class="v-wordmark v-wordmark-light">
+          <span class="v-wordmark-mark" aria-hidden="true"><i data-lucide="leaf"></i></span>
+          verdant<span class="v-wordmark-dot">.</span>
+        </span>
+        <p>Farm imagery, made simple for Philippine plantations.</p>
+      </div>
+      <nav class="v-footer-links" aria-label="Footer">
+        <a href="#solutions">Solutions</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#about">About</a>
+        <a href="{% url 'accounts:login' %}">Client login</a>
+      </nav>
+    </div>
+    <div class="v-shell v-footer-legal">
+      <span>© Verdant. Farm imagery for Philippine plantations.</span>
+      <details class="v-footer-credit">
+        <summary>Image credits</summary>
+        <span>NDVI example: Ampatzidis &amp; Partel, <em>Remote Sensing</em> 2019, 11(4), 410 (<a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener" target="_blank">CC BY 4.0</a>).</span>
+      </details>
+    </div>
   </footer>
 </div>
+
+<script>
+  (function () {
+    var header = document.querySelector('[data-site-header]');
+    var onScroll = function () {
+      if (!header) return;
+      header.classList.toggle('is-scrolled', window.scrollY > 24);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    var toggle = document.querySelector('[data-menu-toggle]');
+    var nav = document.querySelector('[data-mobile-nav]');
+    if (toggle && nav) {
+      toggle.addEventListener('click', function () {
+        var open = nav.hasAttribute('hidden');
+        if (open) { nav.removeAttribute('hidden'); } else { nav.setAttribute('hidden', ''); }
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      nav.querySelectorAll('a').forEach(function (a) {
+        a.addEventListener('click', function () {
+          nav.setAttribute('hidden', '');
+          toggle.setAttribute('aria-expanded', 'false');
+        });
+      });
+    }
+
+    // Before/after compare sliders.
+    document.querySelectorAll('[data-compare]').forEach(function (box) {
+      var top = box.querySelector('[data-compare-top]');
+      var divider = box.querySelector('[data-compare-divider]');
+      var range = box.querySelector('[data-compare-range]');
+      if (!top || !divider || !range) return;
+      var set = function (v) {
+        v = Math.max(0, Math.min(100, v));
+        top.style.clipPath = 'inset(0 ' + (100 - v) + '% 0 0)';
+        divider.style.left = v + '%';
+      };
+      range.addEventListener('input', function () { set(parseFloat(range.value)); });
+      set(parseFloat(range.value));
+    });
+
+    // Laptop screenshot carousel: auto-advance every 5s, with clickable tabs.
+    document.querySelectorAll('[data-shots]').forEach(function (root) {
+      var shots = root.querySelectorAll('.v-shot');
+      var tabs = root.querySelectorAll('.v-shot-tab');
+      if (shots.length < 2) return;
+      var current = 0, timer = null;
+      var noMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function show(n) {
+        current = (n + shots.length) % shots.length;
+        shots.forEach(function (s, k) { s.classList.toggle('is-active', k === current); });
+        tabs.forEach(function (t, k) {
+          var on = k === current;
+          t.classList.toggle('is-active', on);
+          t.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+      }
+      function start() { if (noMotion) return; stop(); timer = setInterval(function () { show(current + 1); }, 5000); }
+      function stop() { if (timer) { clearInterval(timer); timer = null; } }
+      tabs.forEach(function (t, k) { t.addEventListener('click', function () { show(k); start(); }); });
+      root.addEventListener('mouseenter', stop);
+      root.addEventListener('mouseleave', start);
+      root.addEventListener('focusin', stop);
+      root.addEventListener('focusout', start);
+      show(0);
+      start();
+    });
+
+    // Scroll reveal: fade/slide sections in as they enter the viewport.
+    var items = Array.prototype.slice.call(document.querySelectorAll('[data-reveal]'));
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!items.length) return;
+    if (reduce || !('IntersectionObserver' in window)) {
+      items.forEach(function (el) { el.classList.add('is-visible'); });
+      return;
+    }
+    // Activate hiding only now that we can reliably reveal.
+    var site = document.querySelector('.verdant-site');
+    if (site) { site.classList.add('reveal-ready'); }
+    // Safety net: reveal everything after 2.5s even if the observer misfires.
+    var safety = setTimeout(function () {
+      items.forEach(function (el) { el.classList.add('is-visible'); });
+    }, 2500);
+    // Stagger children of a few grouped containers for a nicer cascade.
+    document.querySelectorAll('.v-rows, .v-steps, .v-product-tags').forEach(function (group) {
+      var kids = group.matches('[data-reveal]') ? [group] : group.children;
+      Array.prototype.forEach.call(kids, function (el, i) {
+        if (el.hasAttribute('data-reveal')) {
+          el.style.setProperty('--reveal-delay', (i * 0.08) + 's');
+        }
+      });
+    });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); }
+      });
+    }, { rootMargin: '0px 0px -10% 0px', threshold: 0.12 });
+    items.forEach(function (el) { io.observe(el); });
+  })();
+</script>
 {% endblock %}

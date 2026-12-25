@@ -19,6 +19,12 @@ migration guidance.
 
 ## Design tokens
 
+- **Public-facing pages** (marketing, authentication, shared public components)
+  follow `DESIGN.md` at the repo root: the Forest/Lime/Cream/Ink brand palette,
+  editorial typography, authentic-imagery rules, and `.verdant-site` components.
+  The rules below govern the **product UI** (dashboards, maps, tables). Keep the
+  two surfaces' palettes separate — do not paint dashboards with the brand lime,
+  and do not reuse the dense product chrome on marketing pages.
 - Use Tailwind CSS design tokens for color, spacing, typography, radius,
   elevation, and breakpoints. Avoid arbitrary values unless the design cannot
   be represented by an existing token.

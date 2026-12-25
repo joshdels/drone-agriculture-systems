@@ -1,0 +1,62 @@
+# Render blueprint — Philippine Farm Imagery Catalog (Verdant).
+#
+# The database is Neon (managed PostGIS), not a Render database, so this
+# blueprint declares only the Docker web service. Before the first deploy,
+# enable PostGIS once on the Neon branch:
+#     CREATE EXTENSION IF NOT EXISTS postgis;
+#
+# Set the secret env vars (marked sync: false) in the Render dashboard or
+# `render.yaml` secrets: DATABASE_URL (Neon pooled URL) and the SMTP creds.
+services:
+  - type: web
+    name: verdant-web
+    runtime: docker
+    plan: starter
+    region: singapore
+    dockerfilePath: ./.docker/Dockerfile
+    dockerContext: .
+    healthCheckPath: /accounts/login/
+    autoDeploy: true
+    # Uploads live on disk until S3-compatible storage lands (roadmap phase 5).
+    # Keep them on a persistent disk so deploys don't wipe the media catalog.
+    disk:
+      name: media
+      mountPath: /app/media
+      sizeGB: 10
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings.production
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS
+        # Render sets RENDER_EXTERNAL_HOSTNAME; set your custom domain here too.
+        sync: false
+      - key: DJANGO_CSRF_TRUSTED_ORIGINS
+        sync: false
+      # Canonical origin for SEO/social tags, sitemap, and JSON-LD. Set to the
+      # public site URL (custom domain preferred), no trailing slash, e.g.
+      # https://verdant.ph
+      - key: DJANGO_SITE_URL
+        sync: false
+      - key: DJANGO_SECURE_SSL_REDIRECT
+        value: "True"
+      - key: DATABASE_URL
+        sync: false
+      - key: DB_CONN_MAX_AGE
+        value: "60"
+      - key: WEB_CONCURRENCY
+        value: "3"
+      - key: MAX_UPLOAD_SIZE_MB
+        value: "200"
+      - key: MAP_BASE_STYLE_URL
+        value: https://tiles.openfreemap.org/styles/liberty
+      - key: EMAIL_HOST
+        sync: false
+      - key: EMAIL_HOST_USER
+        sync: false
+      - key: EMAIL_HOST_PASSWORD
+        sync: false
+      - key: DEFAULT_FROM_EMAIL
+        value: no-reply@verdant.ph

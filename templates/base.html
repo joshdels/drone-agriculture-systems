@@ -4,8 +4,40 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#14324a">
-  <title>{% block title %}Verdant{% endblock %}</title>
+  <meta name="theme-color" content="#173f35">
+  <title>{% block title %}Verdant · Farm imagery catalog for Philippine plantations{% endblock %}</title>
+
+  <!-- SEO / Answer-engine metadata. Pages override the blocks below; private
+       app screens set meta_robots to "noindex, nofollow". -->
+  <meta name="description" content="{% block meta_description %}Verdant is a Philippine agricultural imagery catalog. Upload your drone orthomosaics, file them by farm and survey, compare crop-health and water-stress maps over time, and keep every result in one secure place — reviewed by agronomists.{% endblock %}">
+  <meta name="robots" content="{% block meta_robots %}index, follow{% endblock %}">
+  <meta name="author" content="{{ SITE_NAME }}">
+  <link rel="canonical" href="{% block canonical %}{{ SITE_URL }}{{ request.path }}{% endblock %}">
+
+  <!-- Open Graph (Facebook, LinkedIn, Messenger, Viber) -->
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+  <meta property="og:site_name" content="{{ SITE_NAME }}">
+  <meta property="og:locale" content="en_PH">
+  <meta property="og:title" content="{% block og_title %}{{ SITE_NAME }} · Farm imagery for Philippine plantations{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}Upload drone maps, compare surveys over time, and keep every farm result in one secure, agronomist-reviewed catalog.{% endblock %}">
+  <meta property="og:url" content="{% block og_url %}{{ SITE_URL }}{{ request.path }}{% endblock %}">
+  <meta property="og:image" content="{% block og_image %}{{ SITE_URL }}{% static 'img/hero-plantation.jpg' %}{% endblock %}">
+  <meta property="og:image:alt" content="{% block og_image_alt %}Aerial view of a Philippine plantation canopy{% endblock %}">
+
+  <!-- Twitter / X card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{% block twitter_title %}{{ SITE_NAME }} · Farm imagery for Philippine plantations{% endblock %}">
+  <meta name="twitter:description" content="{% block twitter_description %}Upload drone maps, compare surveys over time, and keep every farm result in one secure, agronomist-reviewed catalog.{% endblock %}">
+  <meta name="twitter:image" content="{% block twitter_image %}{{ SITE_URL }}{% static 'img/hero-plantation.jpg' %}{% endblock %}">
+
+  {% block head_extra %}{% endblock %}
+
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="icon" href="{% static 'img/favicon-32.png' %}" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
+  <link rel="manifest" href="{% static 'img/site.webmanifest' %}">
+  <meta name="apple-mobile-web-app-title" content="Verdant">
+  <meta name="mobile-web-app-capable" content="yes">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,9 +55,10 @@
             sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
           },
           colors: {
-            brand: { DEFAULT: "#138a62", strong: "#0f7151" },
-            plant: { 50: "#f6f7f2", 100: "#ecefe5", 200: "#dfe5d6" },
-            navy: { DEFAULT: "#14324a", deep: "#0f293d" },
+            brand: { DEFAULT: "#173f35", strong: "#0f2c25" },
+            lime: { DEFAULT: "#c9e65a", deep: "#b7d842" },
+            plant: { 50: "#f4f3eb", 100: "#eceadd", 200: "#dfe0d2" },
+            navy: { DEFAULT: "#173f35", deep: "#0f2c25" },
           },
         },
       },

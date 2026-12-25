@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 
 {% block title %}Sign in — Verdant{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
 
 {% block body %}
 <main class="login-shell">
@@ -9,19 +10,17 @@
       <div class="brand-lockup">
         <span class="brand-mark" aria-hidden="true"><i data-lucide="leaf"></i></span>
         <div>
-          <div class="text-[15px] font-bold text-white">Verdant</div>
-          <div class="text-[11px] text-blue-200">Farm intelligence</div>
+          <div class="text-[17px] font-bold tracking-tight text-white">verdant<span style="color:#c9e65a">.</span></div>
+          <div class="text-[11px]" style="color:rgba(244,243,235,.7)">Plantation intelligence</div>
         </div>
       </div>
       <div class="login-message">
-        <p class="eyebrow text-emerald-300">Field clarity, in one place</p>
-        <h1>See every farm with greater confidence.</h1>
+        <h1>Clear answers for every farm.</h1>
         <p>
-          Organize orthomosaics, review field conditions, and keep your team
-          aligned from survey to action.
+          See your fields from above and get practical advice you can act on,
+          all in one place.
         </p>
       </div>
-      <p class="login-footnote">Built for Philippine agriculture</p>
     </div>
   </section>
 
@@ -32,7 +31,6 @@
     </div>
     <div class="login-card">
       <div>
-        <p class="eyebrow">Welcome back</p>
         <h2>Sign in to your workspace</h2>
         <p class="login-subtitle">Use your organization account to continue.</p>
       </div>

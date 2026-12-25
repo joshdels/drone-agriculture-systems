@@ -100,6 +100,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "apps.accounts.context_processors.portal_identity",
+                "apps.core.context_processors.site_meta",
             ],
         },
     },
@@ -148,6 +149,13 @@ LOGOUT_REDIRECT_URL = "accounts:login"
 # Public marketing contact. Keep inquiries out of the application database
 # until retention and consent requirements for a proper intake form are set.
 DEMO_REQUEST_EMAIL = env("DEMO_REQUEST_EMAIL", "hello@verdant.ph")
+
+# ---- Public site identity (SEO / social / structured data) ----
+# Canonical origin used to build absolute URLs for <link rel="canonical">,
+# Open Graph tags, the sitemap, and JSON-LD. No trailing slash. Override per
+# environment with DJANGO_SITE_URL so staging never emits production links.
+SITE_URL = env("DJANGO_SITE_URL", "https://verdant.ph").rstrip("/")
+SITE_NAME = "Verdant"
 
 # ---- Uploads ----
 MAX_UPLOAD_SIZE_MB = env_int("MAX_UPLOAD_SIZE_MB", 200)

@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /$
+Disallow: /admin/
+Disallow: /accounts/
+Disallow: /overview/
+Disallow: /farms/
+Disallow: /operations/
+Disallow: /flights/
+Disallow: /products/
+Disallow: /analysis/
+Disallow: /api/
+Disallow: /media/
+
+Sitemap: {{ SITE_URL }}/sitemap.xml

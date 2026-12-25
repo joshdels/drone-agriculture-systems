@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {% load static %}
 
+{% block meta_robots %}noindex, nofollow{% endblock %}
+
 {% block body %}
 <div class="app-shell min-h-screen bg-plant-50 text-slate-950">
   <aside class="sidebar hidden lg:flex">
@@ -8,7 +10,7 @@
       <span class="brand-mark" aria-hidden="true"><i data-lucide="leaf"></i></span>
       <div>
         <div class="text-[15px] font-bold tracking-[-0.02em]">Verdant</div>
-        <div class="text-[11px] text-blue-200">Farm intelligence</div>
+        <div class="text-[11px] text-plant-200">Farm intelligence</div>
       </div>
     </div>
 
@@ -58,11 +60,11 @@
           <span class="user-avatar">{{ request.user.get_username|slice:":2"|upper }}</span>
           <span class="min-w-0 flex-1 text-left">
             <span class="block truncate text-sm font-semibold">{{ request.user.get_username }}</span>
-            <span class="block truncate text-xs text-blue-200">
+            <span class="block truncate text-xs text-plant-200">
               {% if request.user.is_staff %}Administrator{% elif portal_identity.membership %}{{ portal_identity.membership.get_role_display }}{% else %}Farm user{% endif %}
             </span>
           </span>
-          <i data-lucide="chevron-down" class="text-blue-200"></i>
+          <i data-lucide="chevron-down" class="text-plant-200"></i>
         </button>
         <div id="user-menu" class="z-40 hidden w-48 rounded-lg bg-white shadow">
           <ul class="py-1 text-sm text-slate-700">

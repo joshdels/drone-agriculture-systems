@@ -155,8 +155,8 @@
       xAxis: { type: "category", data: data.labels },
       yAxis: { type: "value", minInterval: 1 },
       series: [
-        { name: "Flights", type: "bar", data: data.flights, itemStyle: { color: "#138a62" } },
-        { name: "Surveys", type: "line", smooth: true, data: data.surveys, itemStyle: { color: "#14324a" } }
+        { name: "Flights", type: "bar", data: data.flights, itemStyle: { color: "#173f35", borderRadius: [4, 4, 0, 0] } },
+        { name: "Surveys", type: "line", smooth: true, data: data.surveys, itemStyle: { color: "#b7d842" }, lineStyle: { color: "#b7d842", width: 3 } }
       ]
     });
     window.addEventListener("resize", function () { chart.resize(); });
