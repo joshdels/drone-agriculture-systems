@@ -56,11 +56,35 @@ if not ALLOWED_HOSTS:
     )
 
 # Trust the host's proxy for the external scheme and CSRF origins.
+# Django requires each CSRF origin to be a concrete "scheme://host" value;
+# "*" is NOT accepted here (unlike ALLOWED_HOSTS). We therefore normalise the
+# configured value: schemeless entries get an https:// scheme, and a bare "*"
+# (or an empty value) falls back to Render's injected external hostname.
+def _normalise_origin(value):
+    value = value.strip()
+    if not value or value == "*":
+        return None
+    if "://" not in value:
+        value = f"https://{value}"
+    return value
+
+
 CSRF_TRUSTED_ORIGINS = [
-    o.strip()
-    for o in env("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",")
-    if o.strip()
+    origin
+    for origin in (
+        _normalise_origin(o)
+        for o in env("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",")
+    )
+    if origin
 ]
+
+# Prototype: Render injects RENDER_EXTERNAL_HOSTNAME, so CSRF works with no
+# env config. No hard failure here if the list ends up empty.
+_render_host = env("RENDER_EXTERNAL_HOSTNAME", "").strip()
+if _render_host:
+    _render_origin = f"https://{_render_host}"
+    if _render_origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(_render_origin)
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 # ---- Database (Neon / managed PostGIS) ----
