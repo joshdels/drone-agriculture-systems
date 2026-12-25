@@ -46,6 +46,10 @@ services:
         sync: false
       - key: DB_CONN_MAX_AGE
         value: "60"
+      # Seed the three demo farms on deploy. The command skips if the demo
+      # organization already has farms, so this is safe to leave enabled.
+      - key: SEED_DEMO_DATA
+        value: "true"
       - key: WEB_CONCURRENCY
         value: "3"
       - key: MAX_UPLOAD_SIZE_MB

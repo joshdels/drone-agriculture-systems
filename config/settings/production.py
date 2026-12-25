@@ -50,6 +50,12 @@ ALLOWED_HOSTS = [
     for h in env("DJANGO_ALLOWED_HOSTS", "").split(",")
     if h.strip()
 ]
+# Render injects RENDER_EXTERNAL_HOSTNAME (e.g. verdant-web.onrender.com).
+# Trust it automatically so the service boots without duplicating the host in
+# DJANGO_ALLOWED_HOSTS, mirroring the CSRF handling below.
+_render_allowed_host = env("RENDER_EXTERNAL_HOSTNAME", "").strip()
+if _render_allowed_host and _render_allowed_host not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(_render_allowed_host)
 if not ALLOWED_HOSTS:
     raise RuntimeError(
         "DJANGO_ALLOWED_HOSTS must list the production hostname(s)."

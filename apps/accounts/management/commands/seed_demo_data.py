@@ -22,6 +22,16 @@ from apps.trees.services import create_tree
 class Command(BaseCommand):
     help = "Seed three mapped demo farms with flights, products, and trees."
 
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--skip-if-exists",
+            action="store_true",
+            help=(
+                "Exit without seeding if the demo organization already "
+                "has farms (safe to run on every deploy)."
+            ),
+        )
+
     FARMS = [
         ("Demo Mango Farm", "Guimaras", "Mango", (122.52, 10.57)),
         ("Demo Coconut Farm", "Laguna", "Coconut", (121.22, 14.17)),
@@ -29,6 +39,16 @@ class Command(BaseCommand):
     ]
 
     def handle(self, *args, **options):
+        if options.get("skip_if_exists"):
+            existing = Organization.objects.filter(
+                name="Verdant Demo Growers", farms__isnull=False
+            ).exists()
+            if existing:
+                self.stdout.write(
+                    "Demo data already present; skipping seed."
+                )
+                return
+
         admin, created = get_user_model().objects.get_or_create(
             username="demo_admin",
             defaults={"is_staff": True, "is_superuser": True},
