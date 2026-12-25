@@ -51,6 +51,17 @@ class Command(BaseCommand):
         admin.set_password("demo12345!")
         admin.save()
 
+        # Convenience superuser so a deploy can always sign in as
+        # admin / admin12345! without the demo_ prefix.
+        plain_admin, _ = get_user_model().objects.get_or_create(
+            username="admin",
+            defaults={"is_staff": True, "is_superuser": True},
+        )
+        plain_admin.is_staff = True
+        plain_admin.is_superuser = True
+        plain_admin.set_password("admin12345!")
+        plain_admin.save()
+
         manager, _ = get_user_model().objects.get_or_create(
             username="demo_manager"
         )
