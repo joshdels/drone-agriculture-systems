@@ -3,9 +3,11 @@ import logging
 import os
 import tempfile
 
+import rasterio
 from django.conf import settings
 from django.db import connection
 from django.db.models import Count, Prefetch
+from PIL import Image
 
 from apps.core.geospatial import metadata, vector
 
@@ -16,6 +18,16 @@ logger = logging.getLogger(__name__)
 
 class ImageValidationError(Exception):
     pass
+
+
+_TIFF_MAGIC = (b"II*\0", b"MM\0*", b"II+\0", b"MM\0+")
+_IMAGE_MAGIC = {
+    ".jpg": (b"\xff\xd8\xff",),
+    ".jpeg": (b"\xff\xd8\xff",),
+    ".png": (b"\x89PNG\r\n\x1a\n",),
+    ".tif": _TIFF_MAGIC,
+    ".tiff": _TIFF_MAGIC,
+}
 
 
 def visible_flight_catalog(user):
@@ -193,6 +205,42 @@ def validate_image(uploaded_file):
             f"{uploaded_file.name} exceeds the "
             f"{settings.MAX_UPLOAD_SIZE_MB} MB limit."
         )
+    _check_image_content(uploaded_file, ext)
+
+
+def _check_image_content(uploaded_file, ext):
+    """Require non-empty content that really is the claimed image type."""
+    if not uploaded_file.size:
+        raise ImageValidationError(f"{uploaded_file.name} is empty.")
+    invalid = f"{uploaded_file.name} is not a valid {ext} image."
+    try:
+        uploaded_file.seek(0)
+        if not uploaded_file.read(8).startswith(_IMAGE_MAGIC.get(ext, ())):
+            raise ImageValidationError(invalid)
+        uploaded_file.seek(0)
+        if ext in (".tif", ".tiff"):
+            _open_geotiff_driver(uploaded_file)
+        else:
+            # MPO (multi-picture JPEG) is opened by the JPEG plugin.
+            with Image.open(uploaded_file, formats=["JPEG", "PNG"]) as img:
+                img.verify()
+    except ImageValidationError:
+        raise
+    except Exception as exc:  # Pillow/GDAL raise many types on bad input
+        raise ImageValidationError(invalid) from exc
+    finally:
+        uploaded_file.seek(0)
+
+
+def _open_geotiff_driver(uploaded_file):
+    """Open with GTiff only, so GDAL never auto-picks a driver (e.g. VRT)."""
+    if hasattr(uploaded_file, "temporary_file_path"):
+        path = uploaded_file.temporary_file_path()
+        with rasterio.open(path, driver="GTiff"):
+            return
+    with rasterio.MemoryFile(uploaded_file.read()) as memory:
+        with memory.open(driver="GTiff"):
+            return
 
 
 def add_images(flight, uploaded_files):

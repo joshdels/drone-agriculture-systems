@@ -1,6 +1,8 @@
+from django.urls import reverse
 from rest_framework import serializers
 
 from apps.accounts.models import Membership, Organization
+from apps.core.access import visible_farms
 from apps.farms.models import Farm, FarmAssignment
 from apps.flights.models import Flight, FlightTrackPoint
 from apps.operations.models import Operation
@@ -40,9 +42,23 @@ class FarmAssignmentSerializer(serializers.ModelSerializer):
 
 
 class FlightSerializer(serializers.ModelSerializer):
+    """``farms`` is writable, but reads list only the caller's farms."""
+
     class Meta:
         model = Flight
         fields = "__all__"
+        extra_kwargs = {
+            "farms": {"write_only": True},
+            "owner": {"write_only": True},
+        }
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        farms = visible_farms(self.context["request"].user)
+        data["farms"] = list(
+            farms.filter(flights=instance).values_list("id", flat=True)
+        )
+        return data
 
 
 class FlightTrackPointSerializer(serializers.ModelSerializer):
@@ -73,9 +89,20 @@ class ProductKindSerializer(serializers.ModelSerializer):
 
 
 class ProductSerializer(serializers.ModelSerializer):
+    download_url = serializers.SerializerMethodField()
+
     class Meta:
         model = Product
         fields = "__all__"
+        # Raw media URLs are never emitted; see ``download_url``.
+        extra_kwargs = {
+            "output_file": {"write_only": True},
+            "preview_file": {"write_only": True},
+        }
+
+    def get_download_url(self, obj):
+        url = reverse("products:download", args=[obj.pk])
+        return self.context["request"].build_absolute_uri(url)
 
 
 class TreeSerializer(serializers.ModelSerializer):

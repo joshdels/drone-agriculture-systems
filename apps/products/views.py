@@ -1,3 +1,4 @@
+import mimetypes
 import os
 
 from django.contrib.auth.decorators import login_required
@@ -6,6 +7,15 @@ from django.http import FileResponse, Http404
 from apps.analysis.services import default_analyses_for_product
 from apps.core.access import admin_required, get_product
 from django.shortcuts import redirect, render
+
+# Only these may be rendered inline; anything else could execute as markup.
+PREVIEW_CONTENT_TYPES = {
+    "image/gif", "image/jpeg", "image/png", "image/webp",
+}
+
+# Python 3.12 has no built-in .webp mapping, and the slim container may lack
+# /etc/mime.types, so register it explicitly to keep WebP previews working.
+mimetypes.add_type("image/webp", ".webp")
 
 
 @login_required
@@ -29,6 +39,24 @@ def product_download(request, pk):
         as_attachment=True,
         filename=os.path.basename(product.output_file.name),
     )
+
+
+@login_required
+def product_preview(request, pk):
+    """Protected inline preview image, scoped like product_download."""
+    product = get_product(request.user, pk)
+    preview = product.preview_file
+    if not preview or not os.path.exists(preview.path):
+        raise Http404("File not found.")
+    content_type, _ = mimetypes.guess_type(preview.name)
+    if content_type not in PREVIEW_CONTENT_TYPES:
+        raise Http404("Preview not available.")
+    response = FileResponse(
+        open(preview.path, "rb"), content_type=content_type
+    )
+    response["Cache-Control"] = "private, max-age=300"
+    response["Vary"] = "Cookie"
+    return response
 
 
 @login_required

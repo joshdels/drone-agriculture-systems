@@ -1,6 +1,4 @@
 """Root URL configuration."""
-from django.conf import settings
-from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 from django.views.generic import TemplateView
@@ -37,7 +35,5 @@ urlpatterns = [
     path("", landing_page, name="landing"),
 ]
 
-# Serve media locally during development only. In production a protected
-# view or an object store with signed URLs replaces this.
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+# MEDIA_ROOT is deliberately not routed, in any environment: uploaded files
+# are served only by the authorized, organization-scoped app views.

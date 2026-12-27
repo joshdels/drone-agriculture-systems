@@ -23,7 +23,7 @@
 </div>
 
 {% if product.preview_file %}
-<img src="{{ product.preview_file.url }}" alt="preview"
+<img src="{% url 'products:preview' product.pk %}" alt="preview"
      class="mt-6 w-full max-w-2xl rounded-[12px] border border-slate-200">
 {% endif %}
 

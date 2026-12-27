@@ -45,6 +45,6 @@
 </div>
 
 {% if analysis.result_file %}
-<a href="{{ analysis.result_file.url }}" class="btn btn-outline mt-4 inline-flex"><i data-lucide="download"></i> Download result file</a>
+<a href="{% url 'analysis:download' analysis.pk %}" class="btn btn-outline mt-4 inline-flex"><i data-lucide="download"></i> Download result file</a>
 {% endif %}
 {% endblock %}
