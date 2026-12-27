@@ -42,6 +42,10 @@ working directory):
 - `templates/AGENTS.md` — frontend, layout, map/chart, and accessibility rules.
 - `tests/AGENTS.md` — testing requirements.
 - `docs/AGENTS.md` — documentation requirements.
+- `.claude/agents/README.md` — the development subagent roster (planner,
+  developer, tester, cybersec, db-manager, gis-scientist, e2e-feedback,
+  docs-writer) and the lead-orchestrated routing between them. Developer
+  workflow only, not an application dependency; see `docs/agent-tooling.md`.
 
 Keep this split intact: when a rule is area-specific, add it to the nested file,
 not here. The root stays a short map plus the cross-cutting product, technology,

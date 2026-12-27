@@ -81,6 +81,47 @@ The coordinating agent owns integration. It should inspect every subagent
 change, resolve contradictions, run repository-level verification, and avoid
 passing full conversation history when a small task packet is sufficient.
 
+## Agent roster
+
+> Developer workflow only. These subagents are not application dependencies,
+> and nothing here runs inside the shipped product.
+
+The project defines eight role agents in `.claude/agents/`.
+[`.claude/agents/README.md`](../.claude/agents/README.md) is the authoritative
+source for the roster and orchestration flow; if this summary disagrees with
+it, follow the README.
+
+| Agent | Role | Writes |
+|-------|------|--------|
+| `planner` | Turns a request or bug into a small, phase-aligned plan | Nothing (read-only) |
+| `developer` | Implements the plan, including migrations, and applies review fixes | Application code |
+| `tester` | Writes and runs the pytest suite and reports actual results | Tests |
+| `cybersec` | Reviews security and tenancy, with findings ranked by severity | Nothing (read-only reviewer) |
+| `db-manager` | Reviews migration safety, constraints, indexes, and integrity | Nothing (read-only reviewer) |
+| `gis-scientist` | Reviews geospatial and remote-sensing correctness | Nothing (read-only reviewer) |
+| `e2e-feedback` | Exercises the running app as a user and reports UX and accessibility issues | Nothing (read-only reviewer) |
+| `docs-writer` | Keeps documentation accurate after architecture or domain changes | Docs only |
+
+The main session is the orchestrator; there is no separate orchestrator agent.
+It routes work in this order, skipping steps that do not apply:
+
+```
+planner
+  -> developer
+  -> tester | cybersec | db-manager | gis-scientist   (in parallel)
+  -> developer (apply fixes)
+  -> e2e-feedback
+  -> docs-writer
+```
+
+Reviewers report findings; they never merge or approve on their own. Those
+decisions stay with the human.
+
+Use `gis-scientist` for anything touching rasters, CRS, bands, COG or
+thumbnails, indices, or analysis. It can inspect real rasters with
+GDAL/Rasterio and, when a QGIS MCP server is connected, the QGIS MCP tools.
+Skip it for plain CRUD or UI work.
+
 ## Cache, privacy, and repository hygiene
 
 Generated knowledge graphs and local RTK state are ignored by Git:
