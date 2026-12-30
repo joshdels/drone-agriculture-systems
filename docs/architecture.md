@@ -56,6 +56,9 @@ Do not create all modules at once. Extract them as each roadmap phase begins.
 
 ## Ingestion lifecycle
 
+Target design. Today only synchronous upload validation exists and products
+stay at `uploaded`; see [processing-pipeline.md](processing-pipeline.md).
+
 ```text
 uploading → uploaded → validating → ready
                          ├─ quarantined
@@ -92,6 +95,11 @@ The DRF API is mounted at `/api/`. Authenticated users receive the same scoped
 read visibility as the server-rendered application; writes are restricted to
 Django staff in this first API release. Tree revision history is read-only and
 tree writes use the revision service so editor attribution cannot be skipped.
+
+Non-staff users never see withdrawn, failed or quarantined products or data
+derived from them. **Known open issue:** a flight spanning organizations
+exposes its full coverage and track to each of them (see the
+[roadmap](product-roadmap.md)).
 
 ### Portal routing
 

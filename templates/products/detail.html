@@ -18,9 +18,25 @@
       {% csrf_token %}
       <button class="btn btn-brand"><i data-lucide="play"></i> Run analysis</button>
     </form>
+    {% if not product.is_withdrawn %}
+    <a href="{% url 'products:withdraw' product.pk %}" class="btn btn-outline"><i data-lucide="eye-off"></i> Withdraw</a>
+    {% endif %}
     {% endif %}
   </div>
 </div>
+
+{% if product.is_withdrawn %}
+<div class="card mt-6 border-red-200 bg-red-50 p-4 text-sm text-red-800" role="status">
+  Withdrawn on {{ product.withdrawn_at|date:"d M Y H:i" }} and hidden from
+  clients. Reason: {{ product.withdrawal_reason }}
+</div>
+{% endif %}
+
+{% if product.review_status != "approved" %}
+<p class="mt-4 text-sm text-amber-700" role="note">
+  Unreviewed &mdash; decision support, verify in the field.
+</p>
+{% endif %}
 
 {% if product.preview_file %}
 <img src="{% url 'products:preview' product.pk %}" alt="preview"

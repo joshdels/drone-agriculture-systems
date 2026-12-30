@@ -3,10 +3,11 @@ import os
 from django.contrib.auth.decorators import login_required
 from django.http import FileResponse, Http404
 from django.shortcuts import redirect, render
+from django.utils.text import slugify
 
 from apps.core.access import admin_required, get_analysis
 
-from .services import run_analysis
+from .services import rerun_analysis
 
 
 @login_required
@@ -25,7 +26,10 @@ def analysis_download(request, pk):
     return FileResponse(
         open(result.path, "rb"),
         as_attachment=True,
-        filename=os.path.basename(result.name),
+        filename=(
+            f"{slugify(analysis.name) or 'result'}"
+            f"{os.path.splitext(result.name)[1]}"
+        ),
     )
 
 
@@ -34,5 +38,5 @@ def analysis_download(request, pk):
 def analysis_run(request, pk):
     analysis = get_analysis(request.user, pk)
     if request.method == "POST":
-        run_analysis(analysis)
+        analysis = rerun_analysis(analysis)
     return redirect(analysis)

@@ -10,15 +10,25 @@ Layout (relative to MEDIA_ROOT):
             products/{product_uuid}/
                 original/ preview/ analysis/
 
-All paths are built from UUIDs (never user-supplied names), which avoids
-collisions and path-traversal via crafted filenames.
+All paths are built from UUIDs. The only thing kept from a user-supplied
+filename is its extension, and only when whitelisted, which avoids collisions
+and path-traversal via crafted filenames.
 """
 import os
+import uuid
+
+ALLOWED_EXTENSIONS = {
+    ".tif", ".tiff", ".jpg", ".jpeg", ".png", ".webp", ".json", ".geojson",
+    ".kml", ".zip", ".pdf", ".csv", ".las", ".laz",
+}
 
 
 def _safe_name(filename):
-    # Keep only the basename; strip any directory components a client sent.
-    return os.path.basename(filename or "")
+    """A fresh UUID name plus the whitelisted extension (else ``.bin``)."""
+    extension = os.path.splitext(filename or "")[1].lower()
+    if extension not in ALLOWED_EXTENSIONS:
+        extension = ".bin"
+    return f"{uuid.uuid4().hex}{extension}"
 
 
 def farm_boundary_path(instance, filename):
@@ -51,3 +61,10 @@ def preview_path(instance, filename):
 
 def analysis_result_path(instance, filename):
     return f"{product_dir(instance.product)}/analysis/{_safe_name(filename)}"
+
+
+def asset_path(instance, filename):
+    return (
+        f"{product_dir(instance.product)}/{instance.role}/"
+        f"{_safe_name(filename)}"
+    )

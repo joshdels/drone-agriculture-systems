@@ -1,11 +1,15 @@
+import os
 from datetime import date
 from datetime import timedelta
 
 import numpy as np
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.gis.geos import MultiPolygon, Point, Polygon
 from django.core.files.base import ContentFile
-from django.core.management.base import BaseCommand
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management.base import BaseCommand, CommandError
+from django.db import transaction
 from django.utils import timezone
 from rasterio.io import MemoryFile
 from rasterio.transform import from_bounds
@@ -14,8 +18,17 @@ from apps.accounts.models import Membership, Organization
 from apps.farms.models import Farm, FarmAssignment
 from apps.flights.models import Flight, FlightTrackPoint
 from apps.operations.models import Operation
-from apps.products.models import Product, ProductKind
-from apps.trees.models import Tree
+from apps.products.models import (
+    BandDeclaration,
+    Product,
+    ProductAsset,
+    ProductKind,
+)
+from apps.products.services import (
+    backfill_original_asset,
+    ingest_upload,
+)
+from apps.trees.models import Tree, TreeRevision
 from apps.trees.services import create_tree
 
 
@@ -28,8 +41,13 @@ class Command(BaseCommand):
             action="store_true",
             help=(
                 "Exit without seeding if the demo organization already "
-                "has farms (safe to run on every deploy)."
+                "has farms."
             ),
+        )
+        parser.add_argument(
+            "--allow-production",
+            action="store_true",
+            help="Run even though DEBUG is off.",
         )
 
     FARMS = [
@@ -38,35 +56,26 @@ class Command(BaseCommand):
         ("Demo Cacao Farm", "Davao del Sur", "Cacao", (125.35, 6.75)),
     ]
 
+    # code -> (label, band count). All values are synthetic test patterns.
+    DEMO_RASTERS = {
+        "rgb": ("RGB", 3),
+        "dsm": ("DSM", 1),
+        "dtm": ("DTM", 1),
+    }
+    # Earlier seeds wrote random noise labelled as a crop index.
+    RETIRED_RASTERS = ["NDVI demo raster"]
+
     def handle(self, *args, **options):
-        # Always ensure the demo accounts exist with known passwords, even
-        # when the farm/product/tree seed is skipped below. This way a deploy
-        # can always sign in as demo_admin / demo_manager.
-        admin, _ = get_user_model().objects.get_or_create(
-            username="demo_admin",
-            defaults={"is_staff": True, "is_superuser": True},
+        if not (settings.DEBUG or options.get("allow_production")):
+            raise CommandError(
+                "seed_demo_data is for development. With DEBUG off, pass "
+                "--allow-production to run it anyway."
+            )
+        admin = self._account(
+            "demo_admin", "SEED_ADMIN_PASSWORD",
+            is_staff=True, is_superuser=True,
         )
-        admin.is_staff = True
-        admin.is_superuser = True
-        admin.set_password("demo12345!")
-        admin.save()
-
-        # Convenience superuser so a deploy can always sign in as
-        # admin / admin12345! without the demo_ prefix.
-        plain_admin, _ = get_user_model().objects.get_or_create(
-            username="admin",
-            defaults={"is_staff": True, "is_superuser": True},
-        )
-        plain_admin.is_staff = True
-        plain_admin.is_superuser = True
-        plain_admin.set_password("admin12345!")
-        plain_admin.save()
-
-        manager, _ = get_user_model().objects.get_or_create(
-            username="demo_manager"
-        )
-        manager.set_password("demo12345!")
-        manager.save()
+        manager = self._account("demo_manager", "SEED_MANAGER_PASSWORD")
 
         organization, _ = Organization.objects.get_or_create(
             name="Verdant Demo Growers", defaults={"created_by": admin}
@@ -92,12 +101,11 @@ class Command(BaseCommand):
         )
 
         if options.get("skip_if_exists") and organization.farms.exists():
+            self._repair_existing(organization, admin)
             self.stdout.write(
                 "Demo farms already present; accounts ensured, "
                 "skipping farm/product/tree seed."
             )
-            self.stdout.write("Login: demo_admin / demo12345!")
-            self.stdout.write("Manager: demo_manager / demo12345!")
             return
 
         kinds = self._product_kinds()
@@ -108,24 +116,38 @@ class Command(BaseCommand):
             flight = self._flight(admin, farm, index)
             self._flight_track(flight, center)
             survey = self._survey(farm, flight, index)
-            self._raster_product(survey, kinds["rgb"], "RGB", center, index)
-            self._raster_product(
-                survey, kinds["ndvi"], "NDVI", center, index + 10
-            )
             tree_product = self._tree_product(survey, kinds["tree_count"])
             self._trees(farm, tree_product, admin, center)
+            self._rasters(admin, survey, kinds, center, index)
             self.stdout.write(
-                f"  {farm.name}: 3 products, {farm.trees.count()} trees"
+                f"  {farm.name}: {survey.products.count()} products, "
+                f"{farm.trees.count()} trees"
             )
 
         self.stdout.write(self.style.SUCCESS("Demo data ready."))
-        self.stdout.write("Login: demo_admin / demo12345!")
-        self.stdout.write("Manager: demo_manager / demo12345!")
+
+    def _account(self, username, password_env, **flags):
+        """Get or create a demo account. Existing ones are left untouched."""
+        User = get_user_model()
+        user = User.objects.filter(username=username).first()
+        if user:
+            return user
+        # None gives an unusable password.
+        password = os.environ.get(password_env) or None
+        if password is None:
+            self.stdout.write(
+                f"  {username}: no password; set {password_env} or use "
+                "changepassword."
+            )
+        return User.objects.create_user(
+            username=username, password=password, **flags
+        )
 
     def _product_kinds(self):
         definitions = {
             "rgb": ("RGB raster", ProductKind.DataType.RASTER),
-            "ndvi": ("NDVI raster", ProductKind.DataType.RASTER),
+            "dsm": ("Digital Surface Model", ProductKind.DataType.RASTER),
+            "dtm": ("Digital Terrain Model", ProductKind.DataType.RASTER),
             "tree_count": (
                 "Tree-count result", ProductKind.DataType.POINTS
             ),
@@ -215,37 +237,111 @@ class Command(BaseCommand):
             },
         )[0]
 
-    def _raster_product(self, survey, kind, label, center, seed):
-        product, created = Product.objects.get_or_create(
-            operation=survey,
-            kind=kind,
-            name=f"{label} demo raster",
-            defaults={
-                "product_type": (
-                    Product.Type.RGB if label == "RGB" else Product.Type.NDVI
-                ),
-                "crs": "EPSG:4326",
-            },
-        )
-        if (
-            created
-            or not product.output_file
-            or not product.output_file.storage.exists(product.output_file.name)
+    def _repair_existing(self, organization, admin):
+        """Replace fake rasters left by earlier seeds on a redeploy."""
+        kinds = self._product_kinds()
+        for index, (name, _, _, center) in enumerate(self.FARMS, 1):
+            survey = Operation.objects.filter(
+                farm__organization=organization,
+                farm__name=name,
+                name=f"Demo Survey {index}",
+            ).first()
+            if survey:
+                self._rasters(admin, survey, kinds, center, index)
+
+    def _rasters(self, admin, survey, kinds, center, index):
+        for product in survey.products.filter(
+            name__in=self.RETIRED_RASTERS,
+            spatial_metadata__demo=True,
         ):
-            content, bounds = self._geotiff(center, seed, label == "NDVI")
-            product.output_file.save(
-                f"{label.lower()}-demo.tif", ContentFile(content), save=False
+            self._discard(product)
+        for code, (label, bands) in self.DEMO_RASTERS.items():
+            self._raster_product(
+                admin, survey, kinds[code], label, bands, center, index
             )
-            product.file_size = len(content)
-            product.spatial_metadata = {
-                "bounds": bounds,
-                "width": 32,
-                "height": 32,
-                "bands": 1,
-                "demo": True,
-            }
-            product.save()
-        return product
+
+    def _raster_product(
+        self, admin, survey, kind, label, bands, center, seed
+    ):
+        name = f"{label} demo raster"
+        existing = Product.objects.filter(operation=survey, name=name).first()
+        if existing:
+            if not self._is_stale(existing, bands):
+                return
+            if not self._discard(existing):
+                return
+        content, bounds = self._geotiff(center, seed, label)
+        product = ingest_upload(
+            admin,
+            survey,
+            SimpleUploadedFile(f"{label.lower()}-demo.tif", content),
+            name=name,
+            kind=kind,
+            product_type=kind.code,
+        )
+        product.spatial_metadata = {
+            **product.spatial_metadata,
+            "bounds": bounds,
+            "bands": bands,
+            "demo": True,
+        }
+        product.save(update_fields=["spatial_metadata"])
+
+    def _is_stale(self, product, bands):
+        """A seeded (never a user's) raster that is wrong or missing."""
+        if not product.spatial_metadata.get("demo"):
+            return False
+        stored = product.output_file
+        return (
+            product.spatial_metadata.get("bands") != bands
+            or not stored
+            or not stored.storage.exists(stored.name)
+        )
+
+    def _discard(self, product):
+        """Remove one seeded product and its files. Keeps reviewed ones."""
+        if (
+            product.qc_reviews.exists()
+            or product.validation_runs.exists()
+            or product.processing_requests.exists()
+        ):
+            self.stdout.write(f"  keeping {product.pk}: it has history")
+            return False
+        files = [product.output_file, product.preview_file]
+        files += [asset.file for asset in product.assets.all()]
+        files += [run.result_file for run in product.analyses.all()]
+        stored = {(f.storage, f.name) for f in files if f}
+        with transaction.atomic():
+            self._repoint_trees(product)
+            product.analyses.all().delete()
+            Product.objects.filter(pk=product.pk).update(
+                current_asset=None,
+                approved_asset=None,
+                review_status=Product.ReviewStatus.NOT_SUBMITTED,
+            )
+            assets = ProductAsset.objects.filter(product=product)
+            BandDeclaration.objects.filter(asset__in=assets).delete()
+            assets.update(source_asset=None)
+            assets.delete()
+            Product.objects.get(pk=product.pk).delete()
+        for storage, name in stored:
+            storage.delete(name)
+        return True
+
+    def _repoint_trees(self, product):
+        """Trees protect their source: move them to the tree inventory."""
+        replacement = (
+            Product.objects.filter(
+                operation=product.operation,
+                product_type=Product.Type.TREE_COUNT,
+            )
+            .exclude(pk=product.pk)
+            .first()
+        )
+        for model in (Tree, TreeRevision):
+            model.objects.filter(source_product=product).update(
+                source_product=replacement
+            )
 
     def _tree_product(self, survey, kind):
         product, created = Product.objects.get_or_create(
@@ -266,6 +362,7 @@ class Command(BaseCommand):
             product.file_size = len(content)
             product.spatial_metadata = {"demo": True, "format": "GeoJSON"}
             product.save()
+        backfill_original_asset(product)
         return product
 
     def _trees(self, farm, source_product, editor, center):
@@ -289,31 +386,37 @@ class Command(BaseCommand):
                 reason="Seeded demo tree inventory",
             )
 
-    def _geotiff(self, center, seed, ndvi):
+    def _geotiff(self, center, seed, label):
         x, y = center
         bounds = (x - 0.02, y - 0.02, x + 0.02, y + 0.02)
         rng = np.random.default_rng(seed)
-        if ndvi:
-            data = rng.uniform(-0.2, 0.9, (32, 32)).astype("float32")
-            dtype = "float32"
-            nodata = -9999.0
+        if label == "RGB":
+            data = np.stack([
+                rng.integers(low, high, (32, 32), dtype=np.uint8)
+                for low, high in ((60, 140), (90, 200), (40, 110))
+            ])
+            extra = {"nodata": 0, "photometric": "RGB"}
         else:
-            data = rng.integers(20, 230, (32, 32), dtype=np.uint8)
-            dtype = "uint8"
-            nodata = 0
+            # A gentle synthetic hill; the DSM adds canopy height on top.
+            rows, cols = np.mgrid[0:32, 0:32]
+            ground = 40 + seed + 0.4 * rows + 0.2 * cols
+            if label == "DSM":
+                ground = ground + rng.uniform(0, 8, ground.shape)
+            data = ground.astype("float32")[np.newaxis]
+            extra = {"nodata": -9999.0}
         profile = {
             "driver": "GTiff",
             "height": 32,
             "width": 32,
-            "count": 1,
-            "dtype": dtype,
+            "count": data.shape[0],
+            "dtype": data.dtype.name,
             "crs": "EPSG:4326",
             "transform": from_bounds(*bounds, 32, 32),
-            "nodata": nodata,
             "compress": "deflate",
+            **extra,
         }
         with MemoryFile() as memory:
             with memory.open(**profile) as dataset:
-                dataset.write(data, 1)
+                dataset.write(data)
             content = memory.read()
         return content, list(bounds)

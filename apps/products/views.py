@@ -1,12 +1,17 @@
 import mimetypes
 import os
 
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import FileResponse, Http404
-
-from apps.analysis.services import default_analyses_for_product
-from apps.core.access import admin_required, get_product
 from django.shortcuts import redirect, render
+from django.utils.text import slugify
+
+from apps.analysis.services import default_analyses_for_product, run_analysis
+from apps.core.access import admin_required, get_operation, get_product
+
+from .forms import ProductUploadForm, WithdrawForm
+from .services import UploadError, ingest_upload, withdraw_product
 
 # Only these may be rendered inline; anything else could execute as markup.
 PREVIEW_CONTENT_TYPES = {
@@ -28,6 +33,31 @@ def product_detail(request, pk):
 
 
 @login_required
+@admin_required
+def product_upload(request, operation_pk):
+    operation = get_operation(request.user, operation_pk)
+    form = ProductUploadForm(request.POST or None, request.FILES or None)
+    if request.method == "POST" and form.is_valid():
+        data = form.cleaned_data
+        try:
+            product = ingest_upload(
+                request.user,
+                operation,
+                data["file"],
+                name=data["name"],
+                product_type=data["product_type"],
+            )
+        except UploadError as exc:
+            form.add_error("file", str(exc))
+        else:
+            messages.success(request, "Product uploaded.")
+            return redirect(product)
+    return render(request, "products/upload.html", {
+        "form": form, "operation": operation,
+    })
+
+
+@login_required
 def product_download(request, pk):
     """Protected download. Ownership is enforced by get_product; the file is
     streamed from its stored path (never a client-supplied path)."""
@@ -37,7 +67,7 @@ def product_download(request, pk):
     return FileResponse(
         open(product.output_file.path, "rb"),
         as_attachment=True,
-        filename=os.path.basename(product.output_file.name),
+        filename=_download_name(product.name, product.output_file.name),
     )
 
 
@@ -61,13 +91,30 @@ def product_preview(request, pk):
 
 @login_required
 @admin_required
+def product_withdraw(request, pk):
+    product = get_product(request.user, pk)
+    form = WithdrawForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        withdraw_product(request.user, product, form.cleaned_data["reason"])
+        messages.success(request, "Product withdrawn.")
+        return redirect(product)
+    return render(request, "products/withdraw.html", {
+        "form": form, "product": product,
+    })
+
+
+@login_required
+@admin_required
 def product_analyze(request, pk):
-    """Queue the default analyses for this product."""
+    """Run the default analyses for this product."""
     product = get_product(request.user, pk)
     if request.method == "POST":
-        from apps.analysis.services import run_analysis
-
-        analyses = default_analyses_for_product(product)
-        for analysis in analyses:
-            run_analysis(analysis)
+        for analysis_type, name in default_analyses_for_product(product):
+            run_analysis(product, analysis_type, name)
     return redirect(product)
+
+
+def _download_name(label, stored_name):
+    """Readable attachment name; storage keys themselves are UUIDs."""
+    extension = os.path.splitext(stored_name)[1]
+    return f"{slugify(label) or 'download'}{extension}"

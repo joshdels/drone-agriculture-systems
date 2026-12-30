@@ -2,6 +2,7 @@ from django import forms
 from django.contrib.auth import get_user_model
 
 from .models import Farm
+from .services import check_organization_change
 
 User = get_user_model()
 
@@ -19,6 +20,11 @@ class FarmForm(forms.ModelForm):
         widget=forms.SelectMultiple(attrs={"size": 5}),
         help_text="Non-admin users who may view this farm (read-only).",
     )
+
+    def clean_organization(self):
+        organization = self.cleaned_data.get("organization")
+        check_organization_change(self.instance, organization)
+        return organization
 
     class Meta:
         model = Farm

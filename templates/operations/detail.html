@@ -28,7 +28,12 @@
 
 <div class="mt-6">
   <div class="card overflow-hidden">
-    <div class="section-header"><div><h2>Products</h2><p>Orthomosaics and derived outputs</p></div></div>
+    <div class="section-header">
+      <div><h2>Products</h2><p>Orthomosaics and derived outputs</p></div>
+      {% if request.user.is_staff %}
+      <a class="btn btn-brand" href="{% url 'products:upload' operation.pk %}"><i data-lucide="upload"></i> Upload</a>
+      {% endif %}
+    </div>
     <div class="divide-y divide-slate-100">
       {% for product in products %}
       <a class="farm-row" href="{{ product.get_absolute_url }}" style="text-decoration:none;color:inherit;">

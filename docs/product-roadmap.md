@@ -84,11 +84,45 @@ PyODM dependency, and the schema migration path is documented.
 - Direct GeoTIFF upload, protected download, metadata, checksum, preview,
   lifecycle status, search and filtering.
 - Audit events for membership and product publication changes.
-- Establish the React/TypeScript application shell and design tokens; migrate
-  complete catalog workflows from the Bootstrap prototype incrementally.
+- Server-rendered Django templates with Tailwind and Flowbite (the React
+  prototype is retired); migrate remaining Bootstrap workflows incrementally.
 
 Exit gate: a manager and analyst can collaborate without seeing another
 organization's farm, and a valid orthomosaic can be found later by farm/date.
+
+#### Release A status
+
+**Implemented:** organizations and memberships, farms, surveys, optional
+flights, validated GeoTIFF upload with SHA-256 and footprint, immutable
+original assets, processing and review status fields, audited withdrawal,
+protected download, and the QC data model with assignment grant/revoke. See
+[processing-pipeline.md](processing-pipeline.md).
+
+**Not yet implemented:** previews at upload, catalog search and filtering,
+general audit events, and the QC review service and publication gate
+(Release B). Because nothing is gated on review yet, clients can see
+unreviewed products.
+
+#### Known limitations
+
+- A withdrawn product still offers "Run analysis" to staff. Submitting the
+  withdraw form again for it reports success but discards the new reason.
+- The product page shows only type, CRS, size and any preview or analyses. It
+  omits capture date, uploader, checksum, resolution and band count. Capture
+  date is not stored on the product.
+- Analysis result pages print raw dictionaries and unrounded numbers for some
+  results. Elevation units are assumed to be metres.
+- There is no navigation drawer below 1024 px; the menu button does nothing.
+- The product UI uses the public Forest/Lime palette, not the slate and
+  emerald palette in `templates/AGENTS.md` and `DESIGN.md`.
+
+#### Open security item
+
+A flight that covers farms from more than one organization exposes its whole
+coverage footprint and GPS track to users who can see any one of those farms.
+This predates Release A, lives in `apps/flights` visibility, and is tracked as
+a separate follow-up. Do not link one flight across organizations until it is
+fixed.
 
 ### Phase 2 — reliable ingestion and map
 
@@ -122,7 +156,8 @@ traced back to its source layer.
 - Versioned PDF/CSV/GeoJSON reports with limitations and provenance.
 
 Exit gate: benchmark fixtures make results reproducible, and each output states
-method, inputs, units, limitations, and review status.
+method, inputs, units, limitations, and review status. Outputs are decision
+support, not guaranteed diagnoses.
 
 ### Later, after demand
 

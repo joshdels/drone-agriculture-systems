@@ -89,21 +89,79 @@ def get_flight(user, pk):
     return get_object_or_404(visible_flights(user), pk=pk)
 
 
-def get_product(user, pk):
+def _client_hidden(prefix=""):
+    """Q matching products that only staff may see.
+
+    Review status is deliberately not considered: there is no review
+    pipeline yet (approval gating is Release B).
+    """
+    from django.db.models import Q
+
     from apps.products.models import Product
 
-    return get_object_or_404(
-        Product.objects.filter(operation__farm__in=visible_farms(user)),
-        pk=pk,
+    return Q(**{f"{prefix}withdrawn_at__isnull": False}) | Q(**{
+        f"{prefix}processing_status__in": [
+            Product.ProcessingStatus.FAILED,
+            Product.ProcessingStatus.QUARANTINED,
+        ]
+    })
+
+
+def visible_products(user):
+    """Products this user may see.
+
+    Withdrawn, failed and quarantined ones are staff-only.
+    """
+    from apps.products.models import Product
+
+    products = Product.objects.filter(operation__farm__in=visible_farms(user))
+    if not is_admin(user):
+        products = products.exclude(_client_hidden())
+    return products
+
+
+def visible_analyses(user):
+    """Analyses of products this user may see."""
+    from apps.analysis.models import Analysis
+
+    analyses = Analysis.objects.filter(
+        product__operation__farm__in=visible_farms(user)
     )
+    if not is_admin(user):
+        analyses = analyses.exclude(_client_hidden("product__"))
+    return analyses
+
+
+def _from_live_source(queryset):
+    """Drop rows from a client-hidden product (no source is fine)."""
+    from django.db.models import Q
+
+    return queryset.filter(
+        Q(source_product__isnull=True) | ~_client_hidden("source_product__")
+    )
+
+
+def visible_trees(user):
+    """Trees this user may see."""
+    from apps.trees.models import Tree
+
+    trees = Tree.objects.filter(farm__in=visible_farms(user))
+    return trees if is_admin(user) else _from_live_source(trees)
+
+
+def visible_tree_revisions(user):
+    """Tree revisions this user may see."""
+    from apps.trees.models import TreeRevision
+
+    revisions = TreeRevision.objects.filter(
+        tree__farm__in=visible_farms(user)
+    ).filter(tree__in=visible_trees(user))
+    return revisions if is_admin(user) else _from_live_source(revisions)
+
+
+def get_product(user, pk):
+    return get_object_or_404(visible_products(user), pk=pk)
 
 
 def get_analysis(user, pk):
-    from apps.analysis.models import Analysis
-
-    return get_object_or_404(
-        Analysis.objects.filter(
-            product__operation__farm__in=visible_farms(user)
-        ),
-        pk=pk,
-    )
+    return get_object_or_404(visible_analyses(user), pk=pk)

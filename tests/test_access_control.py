@@ -105,8 +105,9 @@ def test_tree_tile_is_scoped_to_visible_farms(
     hidden_farm = Farm.objects.create(owner=other_user, name="Hidden Trees")
     captured = {}
 
-    def fake_tile(farm_ids, zoom, tile_x, tile_y):
+    def fake_tile(farm_ids, zoom, tile_x, tile_y, **options):
         captured["farm_ids"] = set(map(str, farm_ids))
+        captured.update(options)
         return b"tree-tile"
 
     monkeypatch.setattr("apps.farms.views.farm_tree_vector_tile", fake_tile)

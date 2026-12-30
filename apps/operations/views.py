@@ -2,9 +2,16 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 
-from apps.core.access import admin_required, get_farm, get_operation
+from apps.core.access import (
+    admin_required,
+    get_farm,
+    get_operation,
+    visible_products,
+)
+from apps.core.deletion import DeletionBlocked
 
 from .forms import OperationForm
+from .services import delete_operation
 
 
 @login_required
@@ -31,7 +38,7 @@ def operation_detail(request, pk):
     op = get_operation(request.user, pk)
     return render(request, "operations/detail.html", {
         "operation": op,
-        "products": op.products.all(),
+        "products": visible_products(request.user).filter(operation=op),
     })
 
 
@@ -58,7 +65,13 @@ def operation_delete(request, pk):
     op = get_operation(request.user, pk)
     farm = op.farm
     if request.method == "POST":
-        op.delete()
+        try:
+            delete_operation(op)
+        except DeletionBlocked as exc:
+            messages.error(request, str(exc))
+            return redirect(op)
         messages.success(request, "Operation deleted.")
         return redirect(farm)
-    return render(request, "operations/confirm_delete.html", {"operation": op})
+    return render(request, "operations/confirm_delete.html", {
+        "operation": op, "blocked": op.products.exists(),
+    })

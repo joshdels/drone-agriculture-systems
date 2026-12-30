@@ -69,6 +69,21 @@ def _tiff_without_crs():
         return memory.read()
 
 
+def _georeferenced_tiff():
+    with rasterio.MemoryFile() as memory:
+        with memory.open(
+            driver="GTiff",
+            width=4,
+            height=4,
+            count=1,
+            dtype="uint8",
+            crs="EPSG:32651",
+            transform=from_origin(500000, 1600000, 1, 1),
+        ) as dataset:
+            dataset.write(np.ones((4, 4), dtype="uint8"), 1)
+        return memory.read()
+
+
 VRT_STUB = (
     b'<VRTDataset rasterXSize="1" rasterYSize="1">'
     b'<VRTRasterBand dataType="Byte" band="1"><SimpleSource>'
@@ -388,7 +403,7 @@ def test_product_api_emits_download_url_and_no_media_urls(
 def test_staff_can_still_upload_products_through_api(
     client, staff, operation
 ):
-    data = _tiff_without_crs()
+    data = _georeferenced_tiff()
     preview = _image_bytes("PNG")
     client.force_login(staff)
 
@@ -406,8 +421,8 @@ def test_staff_can_still_upload_products_through_api(
     product = Product.objects.get(pk=response.json()["id"])
     with product.output_file.open("rb") as stored:
         assert stored.read() == data
-    with product.preview_file.open("rb") as stored:
-        assert stored.read() == preview
+    # Previews are server-generated; a client-supplied one is ignored.
+    assert not product.preview_file
 
 
 ROUTES = ["products:preview", "analysis:download"]
@@ -467,7 +482,7 @@ def test_file_route_serves_authorized_organization_member(
     assert b"".join(response.streaming_content) == expected
     if route == "analysis:download":
         assert response["Content-Disposition"].startswith("attachment")
-        assert "result.json" in response["Content-Disposition"]
+        assert "stats.json" in response["Content-Disposition"]
     else:
         assert response["Content-Type"] == "image/png"
         assert response["Cache-Control"] == "private, max-age=300"

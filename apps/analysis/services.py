@@ -1,34 +1,41 @@
 """Analysis orchestration for the analysis app.
 
-Thin layer that runs a requested analysis against a Product (or a Farm
-boundary) using the shared geospatial primitives in apps.core.geospatial,
-then persists statistics on the Analysis row.
-
-Analysis reads catalog products and can be re-run independently at any time.
+Thin layer that runs a requested analysis against a Product using the shared
+geospatial primitives in apps.core.geospatial, then persists statistics on a
+new Analysis row. Prior runs and product originals are never overwritten.
 """
 import logging
 import os
 
-from django.conf import settings
 from django.utils import timezone
 
-from apps.core.geospatial import raster, vector
+from apps.core.geospatial import raster
 
 from .models import Analysis
 
 logger = logging.getLogger(__name__)
 
+METHOD_VERSION = "2"
 
-def run_analysis(analysis):
-    """Execute an Analysis row by its type. Updates status + statistics."""
-    analysis.status = Analysis.Status.RUNNING
-    analysis.save(update_fields=["status"])
+
+def run_analysis(product, analysis_type, name, parameters=None):
+    """Run one analysis as a new Analysis row and return it."""
+    analysis = Analysis.objects.create(
+        product=product,
+        analysis_type=analysis_type,
+        name=name[:200],
+        parameters={
+            **(parameters or {}),
+            "method_version": METHOD_VERSION,
+            "source_file": product.output_file.name,
+        },
+        status=Analysis.Status.RUNNING,
+    )
     try:
-        handler = _HANDLERS.get(analysis.analysis_type)
+        handler = _HANDLERS.get(analysis_type)
         if handler is None:
-            raise ValueError(f"No handler for {analysis.analysis_type}")
-        stats = handler(analysis)
-        analysis.statistics = stats
+            raise ValueError(f"No handler for {analysis_type}")
+        analysis.statistics = handler(analysis)
         analysis.status = Analysis.Status.COMPLETED
         analysis.completed_at = timezone.now()
         analysis.save(update_fields=["statistics", "status", "completed_at"])
@@ -40,6 +47,16 @@ def run_analysis(analysis):
     return analysis
 
 
+def rerun_analysis(previous):
+    """Repeat an earlier run, leaving the earlier row untouched."""
+    return run_analysis(
+        previous.product,
+        previous.analysis_type,
+        previous.name,
+        previous.parameters,
+    )
+
+
 def _ortho_metadata(analysis):
     return raster.raster_metadata(analysis.product.output_file.path)
 
@@ -49,14 +66,22 @@ def _elevation(analysis):
 
 
 def _slope(analysis):
-    product = analysis.product
-    out_dir = os.path.dirname(product.output_file.path)
-    out_path = os.path.join(out_dir, f"slope_{analysis.pk}.tif")
-    raster.generate_slope(product.output_file.path, out_path)
-    rel = os.path.relpath(out_path, settings.MEDIA_ROOT)
-    analysis.result_file.name = rel
+    """Write slope into the product's analysis/ directory."""
+    field = analysis.result_file.field
+    name = field.generate_filename(analysis, "slope.tif")
+    out_path = field.storage.path(name)
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    try:
+        raster.generate_slope(analysis.product.output_file.path, out_path)
+        statistics = raster.elevation_statistics(out_path)
+    except Exception:
+        if os.path.exists(out_path):
+            os.remove(out_path)
+        raise
+    analysis.result_file.name = name
     analysis.save(update_fields=["result_file"])
-    return raster.elevation_statistics(out_path)
+    statistics["units"] = "degrees"
+    return statistics
 
 
 _HANDLERS = {
@@ -67,22 +92,13 @@ _HANDLERS = {
 
 
 def default_analyses_for_product(product):
-    """Pick sensible default analysis types for a product and queue them."""
+    """(analysis_type, name) pairs that suit this product."""
     from apps.products.models import Product
 
-    created = []
     if product.product_type == Product.Type.ORTHOMOSAIC:
-        created.append(_queue(product, Analysis.Type.ORTHO_METADATA,
-                              "Orthomosaic metadata"))
-    elif product.product_type in {Product.Type.DSM, Product.Type.DTM}:
-        created.append(_queue(product, Analysis.Type.ELEVATION,
-                              "Elevation statistics"))
-    return [a for a in created if a]
-
-
-def _queue(product, analysis_type, name):
-    analysis, _ = Analysis.objects.get_or_create(
-        product=product, analysis_type=analysis_type,
-        defaults={"name": f"{name} — {product.name}"},
-    )
-    return analysis
+        return [(Analysis.Type.ORTHO_METADATA,
+                 f"Orthomosaic metadata — {product.name}")]
+    if product.product_type in {Product.Type.DSM, Product.Type.DTM}:
+        return [(Analysis.Type.ELEVATION,
+                 f"Elevation statistics — {product.name}")]
+    return []

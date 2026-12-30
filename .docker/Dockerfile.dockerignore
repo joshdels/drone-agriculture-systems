@@ -4,6 +4,7 @@
 __pycache__
 *.py[cod]
 .env
+.env.*
 frontend/node_modules
 static/frontend
 media

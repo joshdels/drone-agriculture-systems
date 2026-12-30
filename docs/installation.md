@@ -15,9 +15,8 @@ The development stack also creates the DEBUG-only account documented in the
 README from `DEV_USER_USERNAME` and `DEV_USER_PASSWORD`.
 
 The development stack contains PostgreSQL/PostGIS and Django. Named volumes
-persist database and media files. The multi-stage application image compiles
-the React frontend and copies its versioned assets into Django's static tree;
-there is no separate frontend deployment. Future Celery/Redis and tile services
+persist database and media files. The UI is server-rendered Django templates;
+there is no frontend build step or separate frontend deployment. Future Celery/Redis and tile services
 should be added only with their roadmap phase.
 
 ## Local development with uv
@@ -48,19 +47,15 @@ Then configure and run:
 
 ```bash
 uv sync
-npm --prefix frontend ci
-npm --prefix frontend run build
 cp .env.example .env
 # For a host PostgreSQL server, set POSTGRES_HOST=localhost.
 uv run python manage.py migrate
+# Optional demo data (DEBUG only). Set SEED_ADMIN_PASSWORD and
+# SEED_MANAGER_PASSWORD in .env first.
 uv run python manage.py seed_demo_data
 uv run python manage.py createsuperuser
 uv run python manage.py runserver
 ```
-
-Re-run `make frontend-build` after frontend changes. For fast UI iteration,
-`make frontend-dev` starts Vite, but production and Docker always use the
-compiled static output served with Django.
 
 GeoDjango loads system geospatial libraries. Rasterio and Fiona provide their
 Python-side raster/vector functionality; this project deliberately does not

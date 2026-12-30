@@ -4,12 +4,21 @@ from django.conf import settings
 from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
 
-from apps.core.access import admin_required, get_farm, visible_farms
+from apps.core.access import (
+    admin_required,
+    get_farm,
+    is_admin,
+    visible_farms,
+)
+from apps.core.deletion import DeletionBlocked
 from apps.core.geospatial.vector import BoundaryParseError
 
 from .forms import FarmForm
 from .services import (
     apply_boundary_file,
+    delete_farm,
+    farm_has_products,
+    operations_with_product_counts,
     farm_boundary_vector_tile,
     farm_tree_vector_tile,
     portfolio_dashboard_data,
@@ -23,7 +32,7 @@ def farm_list(request):
     initial_view = "map" if request.GET.get("view") == "map" else "list"
     return render(request, "farms/list.html", {
         "data": portfolio_dashboard_data(request.user, farms),
-        "map_farms": portfolio_map_data(farms),
+        "map_farms": portfolio_map_data(request.user, farms),
         "map_style_url": settings.MAP_BASE_STYLE_URL,
         "initial_view": initial_view,
         "nav_active": "farms",
@@ -55,7 +64,10 @@ def farm_tree_tile(request, zoom, tile_x, tile_y):
         raise Http404("Tile is outside the map.")
 
     farm_ids = visible_farms(request.user).values_list("id", flat=True)
-    tile = farm_tree_vector_tile(farm_ids, zoom, tile_x, tile_y)
+    tile = farm_tree_vector_tile(
+        farm_ids, zoom, tile_x, tile_y,
+        include_hidden=is_admin(request.user),
+    )
     response = HttpResponse(tile, content_type="application/vnd.mapbox-vector-tile")
     response["Cache-Control"] = "private, max-age=300"
     response["Vary"] = "Cookie"
@@ -85,7 +97,7 @@ def farm_detail(request, pk):
     farm = get_farm(request.user, pk)
     return render(request, "farms/detail.html", {
         "farm": farm,
-        "operations": farm.operations.all(),
+        "operations": operations_with_product_counts(request.user, farm),
         "map_style_url": settings.MAP_BASE_STYLE_URL,
         "farm_bounds": list(farm.boundary.extent) if farm.boundary else None,
     })
@@ -114,10 +126,16 @@ def farm_edit(request, pk):
 def farm_delete(request, pk):
     farm = get_farm(request.user, pk)
     if request.method == "POST":
-        farm.delete()
+        try:
+            delete_farm(farm)
+        except DeletionBlocked as exc:
+            messages.error(request, str(exc))
+            return redirect(farm)
         messages.success(request, "Farm deleted.")
         return redirect("farms:list")
-    return render(request, "farms/confirm_delete.html", {"farm": farm})
+    return render(request, "farms/confirm_delete.html", {
+        "farm": farm, "blocked": farm_has_products(farm),
+    })
 
 
 def _handle_boundary(request, form, farm):

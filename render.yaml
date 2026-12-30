@@ -46,14 +46,18 @@ services:
         sync: false
       - key: DB_CONN_MAX_AGE
         value: "60"
-      # Seed the three demo farms on deploy. The command skips if the demo
-      # organization already has farms, so this is safe to leave enabled.
+      # Keep off: seed_demo_data creates superusers with known passwords and
+      # demo data. Run it only locally (`make seed-demo`).
       - key: SEED_DEMO_DATA
-        value: "true"
+        value: "false"
       - key: WEB_CONCURRENCY
         value: "3"
       - key: MAX_UPLOAD_SIZE_MB
         value: "200"
+      # TODO: orthomosaics above this need queued/resumable upload and a
+      # bigger disk than the one declared above.
+      - key: MAX_PRODUCT_UPLOAD_SIZE_MB
+        value: "500"
       - key: MAP_BASE_STYLE_URL
         value: https://tiles.openfreemap.org/styles/liberty
       - key: EMAIL_HOST

@@ -53,9 +53,8 @@ The landing page emits one JSON-LD `@graph` in `head_extra`:
 
 - **Organization** — name, logo, area served (Philippines), contact email.
 - **WebSite** — publisher link, `inLanguage: en-PH`.
-- **Service** — the imagery catalog, with an `OfferCatalog` listing the
-  products (NDVI crop health, drought/water stress, tree counts, agronomist
-  review).
+- **Service** — the imagery catalog (upload, organize by farm and survey,
+  tree records). It lists no analysis products.
 - **FAQPage** — five Q&As that answer engines can quote directly.
 
 **Honesty rule (see `DESIGN.md` §8 and `apps/AGENTS.md` §5):** structured data

@@ -23,7 +23,7 @@ class Analysis(UUIDModel):
 
     created_at = models.DateTimeField(auto_now_add=True)
     product = models.ForeignKey(
-        "products.Product", on_delete=models.CASCADE, related_name="analyses"
+        "products.Product", on_delete=models.PROTECT, related_name="analyses"
     )
     name = models.CharField(max_length=200)
     analysis_type = models.CharField(max_length=30, choices=Type.choices)

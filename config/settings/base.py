@@ -62,6 +62,7 @@ INSTALLED_APPS = [
     "apps.processing",
     "apps.products",
     "apps.analysis",
+    "apps.qc",
     "apps.trees",
     "apps.api",
 ]
@@ -82,6 +83,8 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    # Before any body is read (CSRF reads it in process_view).
+    "apps.core.middleware.RequestBodyLimitMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -160,6 +163,19 @@ SITE_NAME = "Verdant"
 # ---- Uploads ----
 MAX_UPLOAD_SIZE_MB = env_int("MAX_UPLOAD_SIZE_MB", 200)
 MAX_UPLOAD_SIZE = MAX_UPLOAD_SIZE_MB * 1024 * 1024
+# Georeferenced product originals (orthomosaics, DSM, DTM). This interim
+# limit is what a synchronous request can safely handle.
+# TODO: real orthomosaics are about 500 MB - 2 GB; files above this need
+# queued / resumable upload (roadmap phases 2 and 5).
+MAX_PRODUCT_UPLOAD_SIZE_MB = env_int("MAX_PRODUCT_UPLOAD_SIZE_MB", 500)
+MAX_PRODUCT_UPLOAD_SIZE = MAX_PRODUCT_UPLOAD_SIZE_MB * 1024 * 1024
+# Largest raster (width x height) accepted at ingest.
+MAX_RASTER_PIXELS = env_int("MAX_RASTER_PIXELS", 2_000_000_000)
+# Whole request bodies: staff (e.g. flight image batches) and everyone else.
+MAX_REQUEST_BODY_MB = env_int("MAX_REQUEST_BODY_MB", 2048)
+MAX_ANONYMOUS_BODY_MB = env_int("MAX_ANONYMOUS_BODY_MB", 10)
+# Free space that must remain on the media volume after an upload.
+MIN_FREE_DISK_MB = env_int("MIN_FREE_DISK_MB", 512)
 # Stream large uploads to disk rather than buffering in memory.
 FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
 DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024

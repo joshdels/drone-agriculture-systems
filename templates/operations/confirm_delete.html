@@ -10,19 +10,29 @@
         <i data-lucide="trash-2"></i>
       </span>
       <div>
+        {% if blocked %}
+        <h1 class="text-lg font-bold text-slate-900">This operation cannot be deleted</h1>
+        <p class="mt-1 text-sm text-slate-600">
+          <strong>{{ operation.name }}</strong> has products. Imagery and its
+          history are kept.
+        </p>
+        {% else %}
         <h1 class="text-lg font-bold text-slate-900">Delete this operation?</h1>
         <p class="mt-1 text-sm text-slate-600">
-          <strong>{{ operation.name }}</strong> and its flights and products will
-          be permanently removed. This cannot be undone.
+          <strong>{{ operation.name }}</strong> will be
+          permanently removed. This cannot be undone.
         </p>
+        {% endif %}
       </div>
     </div>
     <form method="post" class="mt-6 flex items-center gap-3">
       {% csrf_token %}
+      {% if not blocked %}
       <button type="submit" class="btn btn-brand" style="background:#dc2626;">
         <i data-lucide="trash-2"></i> Delete operation
       </button>
-      <a href="{{ operation.get_absolute_url }}" class="btn btn-ghost">Cancel</a>
+      {% endif %}
+      <a href="{{ operation.get_absolute_url }}" class="btn btn-ghost">{% if blocked %}Back{% else %}Cancel{% endif %}</a>
     </form>
   </div>
 </div>

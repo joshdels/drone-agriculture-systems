@@ -42,7 +42,49 @@ transition. `FarmAssignment` is the auditable manager-to-farm relationship.
 | FieldUpdate | Observation, status, note/photo, author and timestamp |
 | AuditEvent | Actor, organization, action, target reference, timestamp, safe metadata |
 
+## Implemented: provenance and QC foundation
+
+The records below exist in the schema. Only upload, original-asset
+registration, withdrawal and QC assignment grant/revoke have services.
+Validation runs, clipping, product generation, QC review recording, review
+queues and the publication gate are **planned**; their tables are not written
+to yet. QC assignments have a service but no web, API or admin screen.
+
+| Record | Notes |
+|---|---|
+| Product | `uploaded_by`, `processing_status`, `review_status`, `review_round`, EPSG:4326 `footprint`, `current_asset`, `approved_asset` |
+| ProductAsset | Unique `(product, role, variant, version)`; checksum, size, method, parameters, source asset |
+| ValidationRun / CheckResult | One validator attempt and its check outcomes |
+| BandDeclaration | Band role, declared by sensor metadata or an operator |
+| ProcessingRequest / RequestedProduct | Requested output types and their state |
+| QCAssignment | Staff user, stage (QC1/QC2), organization; revoked, not deleted |
+| QCReview | Append-only decision; stores the reviewed asset and a checksum (the match between them is not yet enforced) |
+| GISSettings | Singleton clip margin, default 10 m, 0 to 100 m |
+
+Database rules: same-product composite foreign keys (deferred), one QC review
+per product, stage and round, one stage per reviewer in a round, and a trigger
+that rejects `UPDATE` and `DELETE` on QC reviews (the model and queryset
+reject them too). Check constraints limit every status, role and severity
+enum to its listed values. `review_status = approved` requires an
+`approved_asset`, a product has at most one `original` asset, and an original
+needs a non-blank `sha256`. Assets use UUID storage keys.
+
+Staff can withdraw a product (who, when and why are recorded). Non-staff then
+cannot see it or its analyses. Files are kept, so withdrawal is **not**
+erasure; a retention and erasure workflow is planned. A farm with products
+cannot change or leave its organization, and a survey with products cannot
+move farms.
+
+Surveys and products protect their history: a farm or survey with products
+cannot be deleted, and products have no API or admin delete. Run
+`python manage.py backfill_assets` once to hash originals uploaded before
+assets existed. The production start script runs it on each deploy.
+
 ## Important constraints
+
+These are target rules; the section above lists what is enforced today.
+`AuditEvent`, `AnalysisLayer`, `Observation` and `FieldUpdate` in the core
+records table are planned.
 
 - One membership per `(organization, user)`; disabled memberships grant no
   access.
@@ -73,7 +115,8 @@ an administrator-extensible classification with raster, vector, point, table,
 report and other data forms.
 
 For local review, `python manage.py seed_demo_data` idempotently creates three
-Philippine demo farms, nine products (including six valid WGS84 GeoTIFFs), 33
+Philippine demo farms, twelve products (including nine synthetic WGS84
+GeoTIFFs: three-band RGB, DSM and DTM), 33
 versioned tree points, three flights, and 36 ordered GPS track points. Farm and
 flight maps serve these points and reconstructed paths as authorized vector
 tiles; source GeoTIFFs are not downloaded directly into MapLibre.

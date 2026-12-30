@@ -9,7 +9,7 @@
 
   <!-- SEO / Answer-engine metadata. Pages override the blocks below; private
        app screens set meta_robots to "noindex, nofollow". -->
-  <meta name="description" content="{% block meta_description %}Verdant is a Philippine agricultural imagery catalog. Upload your drone orthomosaics, file them by farm and survey, compare crop-health and water-stress maps over time, and keep every result in one secure place — reviewed by agronomists.{% endblock %}">
+  <meta name="description" content="{% block meta_description %}Verdant is a Philippine agricultural imagery catalog. Upload your drone orthomosaics, file them by farm and survey, and keep every result in one secure place.{% endblock %}">
   <meta name="robots" content="{% block meta_robots %}index, follow{% endblock %}">
   <meta name="author" content="{{ SITE_NAME }}">
   <link rel="canonical" href="{% block canonical %}{{ SITE_URL }}{{ request.path }}{% endblock %}">
@@ -19,7 +19,7 @@
   <meta property="og:site_name" content="{{ SITE_NAME }}">
   <meta property="og:locale" content="en_PH">
   <meta property="og:title" content="{% block og_title %}{{ SITE_NAME }} · Farm imagery for Philippine plantations{% endblock %}">
-  <meta property="og:description" content="{% block og_description %}Upload drone maps, compare surveys over time, and keep every farm result in one secure, agronomist-reviewed catalog.{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}Upload drone maps and keep every farm result in one secure catalog.{% endblock %}">
   <meta property="og:url" content="{% block og_url %}{{ SITE_URL }}{{ request.path }}{% endblock %}">
   <meta property="og:image" content="{% block og_image %}{{ SITE_URL }}{% static 'img/hero-plantation.jpg' %}{% endblock %}">
   <meta property="og:image:alt" content="{% block og_image_alt %}Aerial view of a Philippine plantation canopy{% endblock %}">
@@ -27,7 +27,7 @@
   <!-- Twitter / X card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{% block twitter_title %}{{ SITE_NAME }} · Farm imagery for Philippine plantations{% endblock %}">
-  <meta name="twitter:description" content="{% block twitter_description %}Upload drone maps, compare surveys over time, and keep every farm result in one secure, agronomist-reviewed catalog.{% endblock %}">
+  <meta name="twitter:description" content="{% block twitter_description %}Upload drone maps and keep every farm result in one secure catalog.{% endblock %}">
   <meta name="twitter:image" content="{% block twitter_image %}{{ SITE_URL }}{% static 'img/hero-plantation.jpg' %}{% endblock %}">
 
   {% block head_extra %}{% endblock %}

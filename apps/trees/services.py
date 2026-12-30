@@ -5,9 +5,13 @@ from django.db.models import Count, Q
 from .models import Tree, TreeRevision
 
 
-def tree_counts(farm):
-    """Return authoritative totals calculated from current tree states."""
-    return farm.trees.aggregate(
+def tree_counts(farm, trees=None):
+    """Return authoritative totals calculated from current tree states.
+
+    Pass ``trees`` (already permission-filtered) to count only those.
+    """
+    trees = farm.trees if trees is None else trees.filter(farm=farm)
+    return trees.aggregate(
         total=Count("id"),
         active=Count("id", filter=Q(status=Tree.Status.ACTIVE)),
         inactive=Count("id", filter=Q(status=Tree.Status.INACTIVE)),

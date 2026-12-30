@@ -19,17 +19,22 @@ the input; raw-image photogrammetry is outside the current product scope.
 The NodeODM integration and processing worker have been retired. Existing
 product records migrate from processing jobs to their operation/survey record.
 
-Access uses an interim, pre-tenancy model until Organization/Membership lands:
+Access is interim: active organization members get read access to their
+organization's farms, and only staff can write.
 
 - An **admin** is a Django staff user (`is_staff=True`): sees every farm,
   operation and flight, and is the only role that can create, edit or delete
   them.
 - A **manager** is a regular user assigned to farms (`Farm.managers`). They see
   only their assigned farms and the flights that cover them (farm by farm — a
-  flight touching an unassigned farm does not reveal that farm), read-only.
+  flight touching an unassigned farm does not list that farm, though its full
+  footprint and track are still visible), read-only.
 
-Visibility is centralized in `apps/core/access.py`. The next implementation
-phase is organization membership and direct product ingestion.
+Visibility is centralized in `apps/core/access.py`. Organization membership
+and validated GeoTIFF upload are implemented; QC review and publication gating,
+queued processing and map layers are not. Analysis outputs are decision
+support, not guaranteed diagnoses. See the
+[roadmap](docs/product-roadmap.md) for known limitations.
 
 Domain model as built today:
 
@@ -107,17 +112,14 @@ they were run.
 For local development only, `make run` and the development Compose stack create
 this account when it does not exist:
 
-```text
-Username: admin
-Password: admin12345!
+Run `make dev-user` to create the account or reset its password. The username
+and password come from `DEV_USER_USERNAME` and `DEV_USER_PASSWORD` in the
+ignored `.env`; change them for any shared environment. The command refuses to
+run when `DEBUG=false`.
 
-Username: demo_manager
-Password: demo12345!
-```
-
-Run `make dev-user` to create the account or reset its password. The values come
-from `DEV_USER_USERNAME` and `DEV_USER_PASSWORD` in the ignored `.env`; change
-them for any shared environment. The command refuses to run when `DEBUG=false`.
+`make seed-demo` adds demo farms. Set `SEED_ADMIN_PASSWORD` and
+`SEED_MANAGER_PASSWORD` first; without them the new demo accounts have no
+usable password.
 
 ## Planning documents
 

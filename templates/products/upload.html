@@ -1,0 +1,31 @@
+{% extends "app_shell.html" %}
+
+{% block title %}Upload product — {{ operation.name }} — Verdant{% endblock %}
+
+{% block content %}
+<ol class="breadcrumb">
+  <li><a href="{{ operation.farm.get_absolute_url }}">{{ operation.farm.name }}</a></li>
+  <li class="sep" aria-hidden="true">/</li>
+  <li><a href="{{ operation.get_absolute_url }}">{{ operation.name }}</a></li>
+  <li class="sep" aria-hidden="true">/</li>
+  <li class="current" aria-current="page">Upload product</li>
+</ol>
+
+<div class="mx-auto max-w-2xl">
+  <div class="card p-6">
+    <h1 class="text-xl font-bold tracking-[-0.02em] text-slate-900">Upload product</h1>
+    <p class="mt-1 text-sm text-slate-500">
+      GeoTIFF only. Large files can take several minutes; keep this page open.
+    </p>
+
+    <form method="post" enctype="multipart/form-data" class="mt-6">
+      {% csrf_token %}
+      {% include "components/form_fields.html" %}
+      <div class="mt-6 flex items-center gap-3">
+        <button type="submit" class="btn btn-brand"><i data-lucide="upload"></i> Upload</button>
+        <a href="{{ operation.get_absolute_url }}" class="btn btn-ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

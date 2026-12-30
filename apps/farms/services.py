@@ -7,13 +7,31 @@ import logging
 import os
 import tempfile
 
+from django.core.exceptions import ValidationError
 from django.db import connection
 from django.db.models import Count, Q
 from django.urls import reverse
 
+from apps.core.deletion import delete_unless_protected
 from apps.core.geospatial import vector
 
 logger = logging.getLogger(__name__)
+
+
+def _tree_counts(user):
+    """Per-farm tree count annotations, limited to what the user may see."""
+    from apps.core.access import visible_trees
+
+    seen = Q(trees__in=visible_trees(user))
+    return {
+        "tree_count": Count("trees", filter=seen, distinct=True),
+        "active_tree_count": Count(
+            "trees", filter=seen & Q(trees__status="active"), distinct=True
+        ),
+        "inactive_tree_count": Count(
+            "trees", filter=seen & Q(trees__status="inactive"), distinct=True
+        ),
+    }
 
 
 def portfolio_dashboard_data(user, farms):
@@ -23,13 +41,7 @@ def portfolio_dashboard_data(user, farms):
     farms = list(
         farms.annotate(
             operation_count=Count("operations", distinct=True),
-            tree_count=Count("trees", distinct=True),
-            active_tree_count=Count(
-                "trees", filter=Q(trees__status="active"), distinct=True
-            ),
-            inactive_tree_count=Count(
-                "trees", filter=Q(trees__status="inactive"), distinct=True
-            ),
+            **_tree_counts(user),
         )
     )
     total_area = sum(farm.area_hectares or 0 for farm in farms)
@@ -72,18 +84,12 @@ def portfolio_dashboard_data(user, farms):
     }
 
 
-def portfolio_map_data(farms):
+def portfolio_map_data(user, farms):
     """Return lightweight farm records for the portfolio map sidebar."""
     return list(
         farms.annotate(
             operation_count=Count("operations", distinct=True),
-            tree_count=Count("trees", distinct=True),
-            active_tree_count=Count(
-                "trees", filter=Q(trees__status="active"), distinct=True
-            ),
-            inactive_tree_count=Count(
-                "trees", filter=Q(trees__status="inactive"), distinct=True
-            ),
+            **_tree_counts(user),
         )
         .only(
             "id",
@@ -96,8 +102,14 @@ def portfolio_map_data(farms):
     )
 
 
-def farm_tree_vector_tile(farm_ids, zoom, tile_x, tile_y):
-    """Build an authorized MVT containing current per-farm tree points."""
+def farm_tree_vector_tile(
+    farm_ids, zoom, tile_x, tile_y, *, include_hidden=False
+):
+    """Build an authorized MVT containing current per-farm tree points.
+
+    Trees sourced from a withdrawn, failed or quarantined product are left
+    out unless ``include_hidden`` (staff only).
+    """
     farm_ids = [str(farm_id) for farm_id in farm_ids]
     if not farm_ids:
         return b""
@@ -124,6 +136,15 @@ def farm_tree_vector_tile(farm_ids, zoom, tile_x, tile_y):
               AND ST_Intersects(
                   ST_Transform(tree.location, 3857), tile.bounds
               )
+              AND (%s OR NOT EXISTS (
+                  SELECT 1 FROM products_product AS product
+                  WHERE product.id = tree.source_product_id
+                    AND (
+                        product.withdrawn_at IS NOT NULL
+                        OR product.processing_status
+                            IN ('failed', 'quarantined')
+                    )
+              ))
         )
         SELECT COALESCE(
             ST_AsMVT(mvt_rows, 'trees', 4096, 'geom'), ''::bytea
@@ -131,7 +152,9 @@ def farm_tree_vector_tile(farm_ids, zoom, tile_x, tile_y):
         FROM mvt_rows
     """
     with connection.cursor() as cursor:
-        cursor.execute(sql, [zoom, tile_x, tile_y, farm_ids])
+        cursor.execute(
+            sql, [zoom, tile_x, tile_y, farm_ids, include_hidden]
+        )
         tile = cursor.fetchone()[0]
     return bytes(tile)
 
@@ -180,6 +203,43 @@ def farm_boundary_vector_tile(farm_ids, zoom, tile_x, tile_y):
         cursor.execute(sql, [zoom, tile_x, tile_y, farm_ids])
         tile = cursor.fetchone()[0]
     return bytes(tile)
+
+
+def operations_with_product_counts(user, farm):
+    """The farm's surveys, counting only products this user may see."""
+    from apps.core.access import visible_products
+
+    return farm.operations.annotate(
+        product_count=Count(
+            "products",
+            filter=Q(products__in=visible_products(user)),
+        )
+    ).order_by("-operation_date", "name")
+
+
+def check_organization_change(farm, organization):
+    """A farm with imagery cannot be moved out of its organization.
+
+    Assigning a first organization to a legacy farm stays allowed.
+    """
+    if farm._state.adding or farm.organization_id is None:
+        return
+    new_pk = organization.pk if organization else None
+    if new_pk != farm.organization_id and farm_has_products(farm):
+        raise ValidationError(
+            "The organization cannot change once the farm has products."
+        )
+
+
+def farm_has_products(farm):
+    from apps.products.models import Product
+
+    return Product.objects.filter(operation__farm=farm).exists()
+
+
+def delete_farm(farm):
+    """Delete a farm, or raise DeletionBlocked while products exist."""
+    delete_unless_protected(farm)
 
 
 def apply_boundary_file(farm, uploaded_file):

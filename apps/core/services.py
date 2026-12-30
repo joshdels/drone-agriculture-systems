@@ -18,6 +18,7 @@ from datetime import date
 
 from django.contrib.gis.db.models import Extent
 from django.core.cache import cache
+from django.core.exceptions import PermissionDenied
 from django.db.models import Count, Sum
 from django.urls import reverse
 from django.utils import timezone
@@ -99,14 +100,17 @@ def client_portal_data(user):
     """Company-scoped farm and published-result summary for client users."""
     from apps.accounts.services import primary_membership
     from apps.analysis.models import Analysis
-    from apps.core.access import visible_farms
+    from apps.core.access import (
+        visible_analyses,
+        visible_farms,
+        visible_products,
+    )
     from apps.operations.models import Operation
-    from apps.products.models import Product
 
     farms = visible_farms(user)
     operations = Operation.objects.filter(farm__in=farms)
-    products = Product.objects.filter(operation__farm__in=farms)
-    analyses = Analysis.objects.filter(product__operation__farm__in=farms)
+    products = visible_products(user)
+    analyses = visible_analyses(user)
     membership = primary_membership(user)
 
     farm_cards = []
@@ -275,3 +279,25 @@ def _parse_weather(payload):
             ),
         },
     }
+
+
+def get_gis_settings():
+    """The platform GIS defaults, created with a 10 m margin if absent."""
+    from apps.core.models import GISSettings
+
+    return GISSettings.objects.get_or_create(singleton=True)[0]
+
+
+def update_gis_settings(user, *, clip_margin_value, clip_margin_unit):
+    """Validate and store new defaults. Staff only."""
+    from apps.core.access import is_admin
+
+    if not is_admin(user):
+        raise PermissionDenied("Administrator access required.")
+    record = get_gis_settings()
+    record.clip_margin_value = clip_margin_value
+    record.clip_margin_unit = clip_margin_unit
+    record.updated_by = user
+    record.full_clean()
+    record.save()
+    return record

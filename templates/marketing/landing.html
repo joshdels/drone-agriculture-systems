@@ -3,13 +3,13 @@
 
 {% block title %}Verdant · Know your farm from above | Drone farm imagery for Philippine plantations{% endblock %}
 
-{% block meta_description %}Verdant turns the drone maps you already have into clear, agronomist-reviewed farm imagery. Upload orthomosaics, file them by farm and survey, compare crop-health (NDVI) and water-stress maps over time, and count trees — built for Philippine plantations.{% endblock %}
+{% block meta_description %}Verdant turns the drone maps you already have into one organized farm record. Upload orthomosaics, file them by farm and survey, keep originals unchanged, and record your trees. Built for Philippine plantations.{% endblock %}
 
 {% block og_title %}Verdant · Know your farm from above{% endblock %}
-{% block og_description %}Capture your fields from above and let farm experts turn the results into clear, practical advice. Drone farm imagery catalog for Philippine plantations.{% endblock %}
+{% block og_description %}Drone farm imagery catalog for Philippine plantations.{% endblock %}
 {% block og_image_alt %}Aerial view of a Philippine coconut and oil-palm plantation{% endblock %}
 {% block twitter_title %}Verdant · Know your farm from above{% endblock %}
-{% block twitter_description %}Drone farm imagery, made simple for Philippine plantations. Upload maps, compare surveys over time, keep every result in one place.{% endblock %}
+{% block twitter_description %}Drone farm imagery, made simple for Philippine plantations. Upload maps, file them by farm and survey, keep every result in one place.{% endblock %}
 
 {% block head_extra %}
 <script type="application/ld+json">
@@ -23,7 +23,7 @@
       "url": "{{ SITE_URL }}/",
       "logo": "{{ SITE_URL }}{% static 'img/icon-512.png' %}",
       "image": "{{ SITE_URL }}{% static 'img/hero-plantation.jpg' %}",
-      "description": "Verdant is a Philippine agricultural imagery catalog. It files drone orthomosaics by farm and survey, compares crop-health and water-stress maps over time, and keeps every result in one secure, agronomist-reviewed place.",
+      "description": "Verdant is a Philippine agricultural imagery catalog. It files drone orthomosaics by farm and survey and keeps the original files in one secure place.",
       "email": "{{ demo_request_email }}",
       "areaServed": { "@type": "Country", "name": "Philippines" },
       "address": { "@type": "PostalAddress", "addressCountry": "PH" }
@@ -39,21 +39,11 @@
     {
       "@type": "Service",
       "name": "Drone farm imagery catalog",
-      "serviceType": "Agricultural imagery and crop analysis",
+      "serviceType": "Agricultural imagery catalog",
       "provider": { "@id": "{{ SITE_URL }}/#organization" },
       "areaServed": { "@type": "Country", "name": "Philippines" },
       "audience": { "@type": "Audience", "audienceType": "Plantation managers and farm teams" },
-      "description": "Upload drone orthomosaics, organize them by farm and survey, and receive crop-health (NDVI), drought and water-stress maps, and tree counts — each reviewed by agronomists before it reaches your team.",
-      "hasOfferCatalog": {
-        "@type": "OfferCatalog",
-        "name": "Verdant imagery products",
-        "itemListElement": [
-          { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Crop health (NDVI) maps" } },
-          { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Drought and water-stress maps" } },
-          { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Tree counts" } },
-          { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Agronomist review" } }
-        ]
-      }
+      "description": "Upload drone orthomosaics, organize them by farm and survey, and keep a record of your trees."
     },
     {
       "@type": "FAQPage",
@@ -76,10 +66,10 @@
         },
         {
           "@type": "Question",
-          "name": "What results does Verdant produce?",
+          "name": "What does Verdant keep for each farm?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Crop-health (NDVI) maps, drought and water-stress maps, and tree counts. Every result is reviewed by agronomists before it reaches your team, and analysis is treated as decision support that still needs field verification."
+            "text": "Boundaries, dated surveys, the maps you upload, flight records, and your tree inventory. Any analysis is decision support that still needs field verification."
           }
         },
         {
@@ -92,10 +82,10 @@
         },
         {
           "@type": "Question",
-          "name": "Can I compare one survey against another over time?",
+          "name": "Are surveys kept over time?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. Verdant keeps each survey as a dated record so you can place maps side by side and watch each block change from one flight to the next."
+            "text": "Yes. Verdant keeps each survey as a dated record with its own maps."
           }
         }
       ]
@@ -156,9 +146,8 @@
       <div class="v-shell">
         <h1 class="v-hero-title">Know your farm<br>from above.</h1>
         <p class="v-hero-lead">
-          Capture your fields from above and let farm experts turn the
-          results into clear, practical advice for a healthier, more
-          productive plantation.
+          Keep your drone maps, surveys, and tree records together, farm
+          by farm.
         </p>
         <div class="v-hero-actions">
           <a class="v-btn v-btn-lime v-btn-lg" href="mailto:{{ demo_request_email }}?subject=Verdant%20demo%20request">
@@ -230,39 +219,11 @@
                  alt="Top-down aerial view of individual coconut trees and farm buildings">
           </figure>
           <div class="v-row-text">
-            <h3 class="v-h3">Tree counts</h3>
+            <h3 class="v-h3">Tree records</h3>
             <p class="v-body">
               Keep a simple record of your trees and blocks. Counts, status,
               and field notes in one place, so your team works from the same
               numbers.
-            </p>
-          </div>
-        </article>
-
-        <article class="v-row v-shell" data-reveal>
-          <figure class="v-row-figure">
-            <div class="v-compare" data-compare>
-              <img class="v-compare-img" src="{% static 'img/change-stress.jpg' %}" width="1000" height="500" loading="lazy"
-                   alt="Water stress layer showing dry blocks in red">
-              <div class="v-compare-top" data-compare-top>
-                <img class="v-compare-img" src="{% static 'img/change-health.jpg' %}" width="1000" height="500" loading="lazy"
-                     alt="Crop health layer showing healthy blocks in green">
-              </div>
-              <span class="v-compare-label v-compare-label-l">Healthy</span>
-              <span class="v-compare-label v-compare-label-r">Stressed</span>
-              <span class="v-compare-divider" data-compare-divider aria-hidden="true">
-                <span class="v-compare-knob"><i data-lucide="chevrons-left-right"></i></span>
-              </span>
-              <input class="v-compare-range" type="range" min="0" max="100" value="50"
-                     aria-label="Drag to compare the healthy and stressed layers" data-compare-range>
-            </div>
-          </figure>
-          <div class="v-row-text">
-            <h3 class="v-h3">Changes over time</h3>
-            <p class="v-body">
-              Compare one survey against the next and watch each block change.
-              Drag the slider to see healthy growth on one side and water stress
-              on the other. A person always checks the layers first.
             </p>
           </div>
         </article>
@@ -307,71 +268,6 @@
       </div>
     </section>
 
-    <!-- PRODUCT EXPERIENCE -->
-    <section class="v-product">
-      <div class="v-shell">
-        <div class="v-product-head" data-reveal>
-          <h2 class="v-h2 v-h2-light">The results you actually get.</h2>
-          <p class="v-body v-body-light">
-            We turn your drone imagery into clear products, then a farm expert
-            reviews them before they reach your team.
-          </p>
-        </div>
-
-        <div class="v-package" data-reveal>
-          <article class="v-pack">
-            <div class="v-pack-media">
-              <img src="{% static 'img/ndvi-example.jpg' %}" width="1200" height="500" loading="lazy"
-                   alt="NDVI crop-health map, healthy fields shown in green">
-            </div>
-            <div class="v-pack-body">
-              <span class="v-pack-icon"><i data-lucide="activity" aria-hidden="true"></i></span>
-              <h3>Crop health (NDVI)</h3>
-              <p>See which blocks are thriving and which are falling behind, early.</p>
-            </div>
-          </article>
-
-          <article class="v-pack">
-            <div class="v-pack-media">
-              <img src="{% static 'img/drought-example.jpg' %}" width="900" height="464" loading="lazy"
-                   alt="Example water-stress map, dry blocks shown in red">
-            </div>
-            <div class="v-pack-body">
-              <span class="v-pack-icon"><i data-lucide="droplet-off" aria-hidden="true"></i></span>
-              <h3>Drought &amp; water stress</h3>
-              <p>Find the dry and struggling blocks before the damage spreads.</p>
-            </div>
-          </article>
-
-          <article class="v-pack">
-            <div class="v-pack-media">
-              <!-- Image credit (hidden from the page): tree-detection visual © Esri / ArcGIS pretrained-models documentation. Proprietary placeholder; replace with a Verdant-generated detection output before public launch. -->
-              <img src="{% static 'img/tree-count-yolo.jpg' %}" width="1200" height="612" loading="lazy"
-                   alt="Top-down plantation with each tree automatically detected and counted">
-            </div>
-            <div class="v-pack-body">
-              <span class="v-pack-icon"><i data-lucide="trees" aria-hidden="true"></i></span>
-              <h3>Tree counts</h3>
-              <p>Know how many trees you have, and where the gaps are.</p>
-            </div>
-          </article>
-
-          <article class="v-pack">
-            <div class="v-pack-media">
-              <img src="{% static 'img/expert-review.jpg' %}" width="1300" height="642" loading="lazy"
-                   alt="Filipino agronomists measuring a young seedling in the field">
-            </div>
-            <div class="v-pack-body">
-              <span class="v-pack-icon"><i data-lucide="graduation-cap" aria-hidden="true"></i></span>
-              <h3>Expert review</h3>
-              <p>Every result is checked by agronomists and grounded in research.</p>
-            </div>
-          </article>
-        </div>
-
-      </div>
-    </section>
-
     <!-- HOW IT WORKS -->
     <section class="v-how" id="how-it-works">
       <div class="v-shell">
@@ -392,7 +288,7 @@
           <li>
             <span class="v-step-no">03</span>
             <h3 class="v-h4">Review</h3>
-            <p class="v-body">Look at the maps and layers together, mark the blocks that need attention, and write down what you find.</p>
+            <p class="v-body">Open each survey to see its maps, and keep your tree records current.</p>
           </li>
           <li>
             <span class="v-step-no">04</span>
@@ -437,10 +333,6 @@
     </div>
     <div class="v-shell v-footer-legal">
       <span>© Verdant. Farm imagery for Philippine plantations.</span>
-      <details class="v-footer-credit">
-        <summary>Image credits</summary>
-        <span>NDVI example: Ampatzidis &amp; Partel, <em>Remote Sensing</em> 2019, 11(4), 410 (<a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener" target="_blank">CC BY 4.0</a>).</span>
-      </details>
     </div>
   </footer>
 </div>
@@ -470,21 +362,6 @@
         });
       });
     }
-
-    // Before/after compare sliders.
-    document.querySelectorAll('[data-compare]').forEach(function (box) {
-      var top = box.querySelector('[data-compare-top]');
-      var divider = box.querySelector('[data-compare-divider]');
-      var range = box.querySelector('[data-compare-range]');
-      if (!top || !divider || !range) return;
-      var set = function (v) {
-        v = Math.max(0, Math.min(100, v));
-        top.style.clipPath = 'inset(0 ' + (100 - v) + '% 0 0)';
-        divider.style.left = v + '%';
-      };
-      range.addEventListener('input', function () { set(parseFloat(range.value)); });
-      set(parseFloat(range.value));
-    });
 
     // Laptop screenshot carousel: auto-advance every 5s, with clickable tabs.
     document.querySelectorAll('[data-shots]').forEach(function (root) {

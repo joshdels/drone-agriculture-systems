@@ -27,8 +27,10 @@
   {% endif %}
 </div>
 
-{% if analysis.error_message %}
-<div class="card mt-6 border-red-200 bg-red-50 p-4 text-sm text-red-800">{{ analysis.error_message }}</div>
+{% if analysis.status == 'failed' %}
+<div class="card mt-6 border-red-200 bg-red-50 p-4 text-sm text-red-800">
+  {% if request.user.is_staff %}{{ analysis.error_message }}{% else %}This analysis could not be completed. Contact your administrator.{% endif %}
+</div>
 {% endif %}
 
 <div class="card mt-6 overflow-hidden">

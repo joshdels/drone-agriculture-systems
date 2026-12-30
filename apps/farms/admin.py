@@ -1,10 +1,20 @@
+from django import forms
 from django.contrib.gis import admin
 
 from .models import Farm, FarmAssignment
+from .services import check_organization_change
+
+
+class FarmAdminForm(forms.ModelForm):
+    def clean_organization(self):
+        organization = self.cleaned_data.get("organization")
+        check_organization_change(self.instance, organization)
+        return organization
 
 
 @admin.register(Farm)
 class FarmAdmin(admin.GISModelAdmin):
+    form = FarmAdminForm
     list_display = (
         "name", "organization", "owner", "crop_type", "area_hectares",
         "created_at",

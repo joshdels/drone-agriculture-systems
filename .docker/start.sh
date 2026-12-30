@@ -17,12 +17,15 @@ WEB_CONCURRENCY="${WEB_CONCURRENCY:-3}"
 echo "==> Applying database migrations"
 python manage.py migrate --noinput
 
+# Idempotent: hashes only originals that have no asset record yet.
+echo "==> Registering original product assets"
+python manage.py backfill_assets
+
 echo "==> Collecting static files"
 python manage.py collectstatic --noinput
 
-# Optional one-time demo seed. Set SEED_DEMO_DATA=true to enable. The command
-# exits early if the demo organization already has farms, so it is safe to
-# leave on across deploys without duplicating data.
+# Optional demo seed for non-production containers (SEED_DEMO_DATA=true). The
+# command refuses to run with DEBUG off, so never enable it in production.
 if [ "${SEED_DEMO_DATA:-false}" = "true" ]; then
   echo "==> Seeding demo data (skips if already present)"
   python manage.py seed_demo_data --skip-if-exists
