@@ -143,13 +143,13 @@
 
     <!-- HERO -->
     <section class="v-hero">
-      <div class="v-shell">
-        <h1 class="v-hero-title">Know your farm<br>from above.</h1>
-        <p class="v-hero-lead">
+      <div class="v-shell" data-reveal-stagger>
+        <h1 class="v-hero-title" data-reveal>Know your farm<br>from above.</h1>
+        <p class="v-hero-lead" data-reveal>
           Keep your drone maps, surveys, and tree records together, farm
           by farm.
         </p>
-        <div class="v-hero-actions">
+        <div class="v-hero-actions" data-reveal>
           <a class="v-btn v-btn-lime v-btn-lg" href="mailto:{{ demo_request_email }}?subject=Verdant%20demo%20request">
             Request a demo
           </a>
@@ -167,22 +167,22 @@
 
     <!-- CHALLENGE -->
     <section class="v-challenge" id="about">
-      <div class="v-shell v-split" data-reveal>
+      <div class="v-shell v-split">
         <div class="v-split-text">
-          <h2 class="v-h2">A plantation is hard to read one tree at a time.</h2>
-          <p class="v-body">
+          <h2 class="v-h2" data-reveal="left">A plantation is hard to read one tree at a time.</h2>
+          <p class="v-body" data-reveal="left">
             With thousands of plants across hundreds of hectares, walking the
             rows can't tell you where problems are spreading, which blocks are
             falling behind, or how far a problem has grown. Not with the crew
             and hours you actually have.
           </p>
-          <ul class="v-ticks">
-            <li><i data-lucide="users" aria-hidden="true"></i> Manual labor can't scale to thousands of plants</li>
-            <li><i data-lucide="search-x" aria-hidden="true"></i> Hard to pinpoint where problems are, and how much has changed</li>
-            <li><i data-lucide="hourglass" aria-hidden="true"></i> Limited crew and time leave most of the farm unseen</li>
+          <ul class="v-ticks" data-reveal-stagger>
+            <li data-reveal><i data-lucide="users" aria-hidden="true"></i> Manual labor can't scale to thousands of plants</li>
+            <li data-reveal><i data-lucide="search-x" aria-hidden="true"></i> Hard to pinpoint where problems are, and how much has changed</li>
+            <li data-reveal><i data-lucide="hourglass" aria-hidden="true"></i> Limited crew and time leave most of the farm unseen</li>
           </ul>
         </div>
-        <figure class="v-split-figure">
+        <figure class="v-split-figure" data-reveal="right">
           <img src="{% static 'img/banana-plantation.jpg' %}" width="1300" height="867" loading="lazy"
                alt="Rows of a banana plantation on a hillside, seen across the field from above">
         </figure>
@@ -198,12 +198,12 @@
       </div>
 
       <div class="v-rows">
-        <article class="v-row v-shell" data-reveal>
-          <figure class="v-row-figure">
+        <article class="v-row v-shell">
+          <figure class="v-row-figure" data-reveal="left">
             <img src="{% static 'img/drone-survey.jpg' %}" width="1500" height="1000" loading="lazy"
                  alt="Mapping drone flying above the treetops against a bright blue sky">
           </figure>
-          <div class="v-row-text">
+          <div class="v-row-text" data-reveal="right">
             <h3 class="v-h3">Drone maps</h3>
             <p class="v-body">
               Upload the drone maps you already have. Verdant files each one
@@ -213,12 +213,12 @@
           </div>
         </article>
 
-        <article class="v-row v-row-reverse v-shell" data-reveal>
-          <figure class="v-row-figure">
+        <article class="v-row v-row-reverse v-shell">
+          <figure class="v-row-figure" data-reveal="right">
             <img src="{% static 'img/tree-canopy-aerial.jpg' %}" width="1300" height="866" loading="lazy"
                  alt="Top-down aerial view of individual coconut trees and farm buildings">
           </figure>
-          <div class="v-row-text">
+          <div class="v-row-text" data-reveal="left">
             <h3 class="v-h3">Tree records</h3>
             <p class="v-body">
               Keep a simple record of your trees and blocks. Counts, status,
@@ -228,8 +228,8 @@
           </div>
         </article>
 
-        <div class="v-platform v-shell" data-reveal>
-          <div class="v-platform-text">
+        <div class="v-platform v-shell">
+          <div class="v-platform-text" data-reveal="left">
             <h3 class="v-h3">Everything in one place</h3>
             <p class="v-body">
               Your farms, surveys, and maps sit behind one secure login. Managers,
@@ -237,7 +237,7 @@
               your original files.
             </p>
           </div>
-          <div class="v-laptop-wide" data-shots>
+          <div class="v-laptop-wide" data-shots data-reveal="scale">
             <div class="v-laptop-wide-screen">
               <div class="v-shots-stack">
                 <img class="v-shot is-active" src="{% static 'img/shot-overview.jpg' %}" width="1760" height="990"
@@ -274,23 +274,23 @@
         <div class="v-section-head" data-reveal>
           <h2 class="v-h2">From drone flight to field decision.</h2>
         </div>
-        <ol class="v-steps" data-reveal>
-          <li>
+        <ol class="v-steps" data-reveal-stagger>
+          <li data-reveal>
             <span class="v-step-no">01</span>
             <h3 class="v-h4">Fly</h3>
             <p class="v-body">Your pilot or provider flies the survey. Verdant does not fly the drone. It takes the finished maps.</p>
           </li>
-          <li>
+          <li data-reveal>
             <span class="v-step-no">02</span>
             <h3 class="v-h4">Upload</h3>
             <p class="v-body">Add each map under its farm and survey date. Verdant keeps your original file exactly as it was.</p>
           </li>
-          <li>
+          <li data-reveal>
             <span class="v-step-no">03</span>
             <h3 class="v-h4">Review</h3>
             <p class="v-body">Open each survey to see its maps, and keep your tree records current.</p>
           </li>
-          <li>
+          <li data-reveal>
             <span class="v-step-no">04</span>
             <h3 class="v-h4">Act</h3>
             <p class="v-body">Share the right view with your team and clients, send people to check the field, and keep the result for next time.</p>
@@ -302,13 +302,13 @@
     <!-- FINAL CTA -->
     <section class="v-cta" aria-labelledby="v-cta-heading">
       <img class="v-cta-bg" src="{% static 'img/canopy-texture.jpg' %}" width="1400" height="933" loading="lazy" alt="">
-      <div class="v-shell v-cta-inner" data-reveal>
-        <h2 class="v-h2 v-h2-light" id="v-cta-heading">Bring your plantation into focus.</h2>
-        <p class="v-body v-body-light">
+      <div class="v-shell v-cta-inner" data-reveal-stagger>
+        <h2 class="v-h2 v-h2-light" id="v-cta-heading" data-reveal>Bring your plantation into focus.</h2>
+        <p class="v-body v-body-light" data-reveal>
           Tell us about your crop, your location, and the drone maps you
           already have. We'll show you how a pilot could work.
         </p>
-        <a class="v-btn v-btn-lime v-btn-lg" href="mailto:{{ demo_request_email }}?subject=Verdant%20pilot%20request">
+        <a class="v-btn v-btn-lime v-btn-lg" href="mailto:{{ demo_request_email }}?subject=Verdant%20pilot%20request" data-reveal>
           Request a demo
         </a>
       </div>
@@ -401,24 +401,37 @@
     // Activate hiding only now that we can reliably reveal.
     var site = document.querySelector('.verdant-site');
     if (site) { site.classList.add('reveal-ready'); }
-    // Safety net: reveal everything after 2.5s even if the observer misfires.
+    // Safety net: if the observer is slow to fire, still show whatever is
+    // already on screen at load. Members below the fold are intentionally left
+    // alone so they animate in as the reader scrolls down to each one — we do
+    // NOT blanket-reveal the whole page, which would kill the scroll effect for
+    // every lower section.
     var safety = setTimeout(function () {
-      items.forEach(function (el) { el.classList.add('is-visible'); });
-    }, 2500);
-    // Stagger children of a few grouped containers for a nicer cascade.
-    document.querySelectorAll('.v-rows, .v-steps, .v-product-tags').forEach(function (group) {
-      var kids = group.matches('[data-reveal]') ? [group] : group.children;
-      Array.prototype.forEach.call(kids, function (el, i) {
-        if (el.hasAttribute('data-reveal')) {
-          el.style.setProperty('--reveal-delay', (i * 0.08) + 's');
+      items.forEach(function (el) {
+        if (el.getBoundingClientRect().top < window.innerHeight * 0.95) {
+          el.classList.add('is-visible');
         }
       });
+    }, 1400);
+    // Members that enter together (a row of cards, the hero text block, a CTA)
+    // get a small incremental delay so they cascade one after another instead
+    // of snapping in as a group. Each container opts in with
+    // [data-reveal-stagger]; only its own direct reveal members are staggered.
+    document.querySelectorAll('[data-reveal-stagger]').forEach(function (group) {
+      var kids = Array.prototype.filter.call(group.children, function (el) {
+        return el.hasAttribute('data-reveal');
+      });
+      kids.forEach(function (el, i) {
+        el.style.setProperty('--reveal-delay', (i * 0.09) + 's');
+      });
     });
+    // Everything else is observed individually, so a member reveals exactly
+    // when it personally scrolls into view — not when its section does.
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); }
       });
-    }, { rootMargin: '0px 0px -10% 0px', threshold: 0.12 });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0 });
     items.forEach(function (el) { io.observe(el); });
   })();
 </script>

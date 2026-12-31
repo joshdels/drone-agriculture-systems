@@ -885,18 +885,30 @@ body {
 }
 
 /* Scroll reveal — only hidden once JS marks the page ready (progressive
-   enhancement): with no JS, nothing is hidden. */
+   enhancement): with no JS, nothing is hidden. Each element is observed on its
+   own, so members of a section rise in one at a time as they reach the
+   viewport, rather than a whole block appearing at once. */
 .verdant-site.reveal-ready [data-reveal] {
   opacity: 0;
-  transform: translateY(26px);
-  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-              transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateY(28px);
+  transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
   transition-delay: var(--reveal-delay, 0s);
   will-change: opacity, transform;
 }
+.verdant-site.reveal-ready [data-reveal="scale"] { transform: scale(0.955); }
 .verdant-site [data-reveal].is-visible {
   opacity: 1;
   transform: none;
+}
+/* Directional variants — figures slide in from the side they sit on, so an
+   alternating image/text row reads as two parts meeting. Side motion only
+   from 768px up, where these elements share a row and have room; on narrow
+   screens they stack and keep the safe vertical rise (a horizontal slide on a
+   full-width element would spill past the viewport edge). */
+@media (min-width: 768px) {
+  .verdant-site.reveal-ready [data-reveal="left"]  { transform: translateX(-34px); }
+  .verdant-site.reveal-ready [data-reveal="right"] { transform: translateX(34px); }
 }
 
 .v-device { animation: v-float 7s ease-in-out infinite; }
