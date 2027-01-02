@@ -1,70 +1,77 @@
-# Render blueprint — Philippine Farm Imagery Catalog (Verdant).
+
+# Render Blueprint — Philippine Farm Imagery Catalog (Verdant)
+# Free-tier deployment
 #
-# The database is Neon (managed PostGIS), not a Render database, so this
-# blueprint declares only the Docker web service. Before the first deploy,
-# enable PostGIS once on the Neon branch:
-#     CREATE EXTENSION IF NOT EXISTS postgis;
+# Database: Neon (managed PostgreSQL + PostGIS)
+# Enable PostGIS on Neon before deployment:
+# CREATE EXTENSION IF NOT EXISTS postgis;
 #
-# Set the secret env vars (marked sync: false) in the Render dashboard or
-# `render.yaml` secrets: DATABASE_URL (Neon pooled URL) and the SMTP creds.
+# WARNING: Free instances use ephemeral storage.
+# Migrate media uploads to S3-compatible object storage.
+
 services:
   - type: web
     name: verdant-web
     runtime: docker
-    plan: starter
+    plan: free
     region: singapore
     dockerfilePath: ./.docker/Dockerfile
     dockerContext: .
     healthCheckPath: /accounts/login/
     autoDeploy: true
-    # Uploads live on disk until S3-compatible storage lands (roadmap phase 5).
-    # Keep them on a persistent disk so deploys don't wipe the media catalog.
-    disk:
-      name: media
-      mountPath: /app/media
-      sizeGB: 10
+
     envVars:
       - key: DJANGO_SETTINGS_MODULE
         value: config.settings.production
+
       - key: DJANGO_DEBUG
         value: "False"
+
       - key: DJANGO_SECRET_KEY
         generateValue: true
+
       - key: DJANGO_ALLOWED_HOSTS
-        # Render sets RENDER_EXTERNAL_HOSTNAME; set your custom domain here too.
         sync: false
+
       - key: DJANGO_CSRF_TRUSTED_ORIGINS
         sync: false
-      # Canonical origin for SEO/social tags, sitemap, and JSON-LD. Set to the
-      # public site URL (custom domain preferred), no trailing slash, e.g.
-      # https://verdant.ph
+
       - key: DJANGO_SITE_URL
         sync: false
+
       - key: DJANGO_SECURE_SSL_REDIRECT
         value: "True"
+
       - key: DATABASE_URL
         sync: false
+
       - key: DB_CONN_MAX_AGE
         value: "60"
-      # Keep off: seed_demo_data creates superusers with known passwords and
-      # demo data. Run it only locally (`make seed-demo`).
+
       - key: SEED_DEMO_DATA
         value: "false"
+
+      # Free instances have limited RAM.
       - key: WEB_CONCURRENCY
-        value: "3"
+        value: "1"
+
       - key: MAX_UPLOAD_SIZE_MB
         value: "200"
-      # TODO: orthomosaics above this need queued/resumable upload and a
-      # bigger disk than the one declared above.
+
       - key: MAX_PRODUCT_UPLOAD_SIZE_MB
         value: "500"
+
       - key: MAP_BASE_STYLE_URL
         value: https://tiles.openfreemap.org/styles/liberty
+
       - key: EMAIL_HOST
         sync: false
+
       - key: EMAIL_HOST_USER
         sync: false
+
       - key: EMAIL_HOST_PASSWORD
         sync: false
+
       - key: DEFAULT_FROM_EMAIL
         value: no-reply@verdant.ph
